@@ -190,7 +190,7 @@ render_header(['title' => 'Home', 'active' => 'home']);
 </div></div></section>
 
 <section class="campus-section" aria-labelledby="campus-title">
-  <img class="campus-photo" src="assets/img/niter-campus.png" alt="NITER campus building and grounds" loading="lazy">
+  <img class="campus-photo" src="assets/img/niter-campus.webp" alt="NITER campus courtyard garden between the academic buildings" loading="lazy">
   <div class="campus-shade"></div>
   <div class="container campus-content"><span class="campus-kicker">YOUR CAMPUS, YOUR COMMUNITY</span><h2 id="campus-title">A little more connected,<br>right here at NITER.</h2><p>Lost &amp; Found Hub is a student project shaped around everyday campus life.</p><a href="https://niter.edu.bd/gallery/" target="_blank" rel="noopener">Explore NITER campus <span aria-hidden="true">?</span></a></div>
   <span class="campus-index">SAVAR · DHAKA <b>01 / CAMPUS</b></span>
