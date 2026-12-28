@@ -727,7 +727,11 @@ SQL;
         }
 
         $username = trim((string) ($profile['username'] ?? ''));
-        $studentId = mb_substr($username, 0, 60);
+        // Clerk lowercases usernames and allows no spaces; show Student IDs as "CS 2405006".
+        $studentId = mb_strtoupper(mb_substr($username, 0, 60));
+        if (preg_match('/^([A-Z]+)([0-9]+)$/', $studentId, $idParts) === 1) {
+            $studentId = $idParts[1] . ' ' . $idParts[2];
+        }
         $email = strtolower(trim((string) ($profile['email'] ?? '')));
         $firstName = trim((string) ($profile['first_name'] ?? ''));
         $lastName = trim((string) ($profile['last_name'] ?? ''));

@@ -3,7 +3,7 @@
 
   const publishableKeyMeta = document.querySelector('meta[name="clerk-publishable-key"]');
   const contextMeta = document.querySelector('meta[name="clerk-context"]');
-  const authMount = document.getElementById('clerk-auth-mount');
+  const authForms = Array.from(document.querySelectorAll('[data-clerk-form]'));
   const profileMount = document.getElementById('clerk-profile');
 
   if (!publishableKeyMeta) {
@@ -17,18 +17,8 @@
     return;
   }
 
-  // "Username" in Clerk is the student's Student ID for the Hub.
+  // Profile settings still uses Clerk's prebuilt account panel.
   const localization = {
-    formFieldLabel__username: 'Student ID',
-    formFieldInputPlaceholder__username: 'e.g. CS2405006',
-    formFieldLabel__emailAddress_username: 'Email address or Student ID',
-    formFieldInputPlaceholder__emailAddress_username: 'Enter email or Student ID',
-    signIn: {
-      start: {
-        actionLink__use_username: 'Use Student ID',
-        actionLink__use_email_username: 'Use email or Student ID'
-      }
-    },
     userProfile: {
       start: {
         usernameSection: {
@@ -60,11 +50,11 @@
       colorBackground: '#ffffff',
       colorText: '#0f1b2d',
       colorTextSecondary: '#4b5f78',
-      colorInputBackground: '#ffffff',
+      colorInputBackground: '#fbfaf7',
       colorInputText: '#0f1b2d',
       colorNeutral: '#0f1b2d',
       colorDanger: '#b42318',
-      borderRadius: '12px',
+      borderRadius: '10px',
       fontFamily: "'DM Sans', system-ui, sans-serif"
     },
     elements: {
@@ -73,18 +63,6 @@
       card: { background: 'transparent', boxShadow: 'none', border: 0, width: '100%', maxWidth: '100%', padding: 0 },
       footer: { background: 'transparent' },
       footerItem: { display: 'none' },
-      socialButtonsRoot: { display: 'none' },
-      dividerRow: { display: 'none' },
-      headerTitle: { color: '#0f1b2d', fontFamily: 'Manrope, sans-serif' },
-      headerSubtitle: { color: '#4b5f78' },
-      formFieldLabel: { color: '#24364d' },
-      formFieldInput: { background: '#ffffff', borderColor: 'rgba(15, 42, 67, 0.22)', color: '#0f1b2d' },
-      formButtonPrimary: { background: 'linear-gradient(135deg, #19b8b0, #2f7fe8)', color: '#04121f', fontWeight: 700 },
-      socialButtonsBlockButton: { background: '#ffffff', borderColor: 'rgba(15, 42, 67, 0.18)', color: '#0f1b2d' },
-      dividerText: { color: '#5b6f88' },
-      footer: { background: 'transparent' },
-      footerActionText: { color: '#4b5f78' },
-      footerActionLink: { color: '#0e7c86' },
       navbar: { background: '#ffffff' },
       pageScrollBox: { background: 'transparent' },
       profilePage: { background: 'transparent' },
@@ -95,11 +73,10 @@
 
   let errorMessage = '';
   let syncPromise = null;
-  let mountedAuth = false;
   let mountedProfile = false;
   let profileWatchStarted = false;
-  let authWatchStarted = false;
   let clerkLoaded = false;
+  let verifyFlow = 'signup';
 
   async function ensureLoaded(clerk) {
     if (clerkLoaded) {
@@ -139,22 +116,16 @@
     }
   }
 
-  function pageUrl(page, rawNext) {
-    const next = rawNext && rawNext !== 'browse.php' ? '?next=' + encodeURIComponent(rawNext) : '';
-    return new URL(page + next, window.location.href).href;
-  }
-
   function showMountError(message) {
-    const mount = authMount || profileMount;
-    if (!mount) {
+    if (!profileMount) {
       return;
     }
-    mount.innerHTML = '';
+    profileMount.innerHTML = '';
     const paragraph = document.createElement('p');
     paragraph.className = 'clerk-error';
     paragraph.setAttribute('role', 'alert');
     paragraph.textContent = message;
-    mount.appendChild(paragraph);
+    profileMount.appendChild(paragraph);
   }
 
   function reloadOnce() {
@@ -240,59 +211,6 @@
     }
   }
 
-  function watchAuthCompletion(clerk) {
-    if (authWatchStarted || !authMount) {
-      return;
-    }
-    authWatchStarted = true;
-
-    clerk.addListener(async ({ user }) => {
-      if (!user) {
-        return;
-      }
-      const result = await syncSession(clerk);
-      if (result) {
-        window.location.replace(nextUrl(authMount.dataset.clerkNext || 'browse.php'));
-      }
-    });
-  }
-
-  function mountAuth(clerk) {
-    if (!authMount || mountedAuth) {
-      return;
-    }
-
-    const view = authMount.dataset.clerkView === 'signup' ? 'signup' : 'signin';
-    const next = authMount.dataset.clerkNext || 'browse.php';
-    const redirect = nextUrl(next);
-
-    authMount.innerHTML = '';
-
-    try {
-      if (view === 'signup') {
-        clerk.mountSignUp(authMount, {
-          signInUrl: pageUrl('login.php', next),
-          forceRedirectUrl: redirect,
-          fallbackRedirectUrl: redirect,
-          appearance: appearance
-        });
-      } else {
-        clerk.mountSignIn(authMount, {
-          signUpUrl: pageUrl('signup.php', next),
-          signUpForceRedirectUrl: redirect,
-          signUpFallbackRedirectUrl: redirect,
-          forceRedirectUrl: redirect,
-          fallbackRedirectUrl: redirect,
-          appearance: appearance
-        });
-      }
-      mountedAuth = true;
-    } catch (error) {
-      console.error('Clerk sign-in mount failed:', error);
-      showMountError('Sign-in could not start. Refresh the page and try again.');
-    }
-  }
-
   function mountProfile(clerk) {
     if (!profileMount || mountedProfile) {
       return;
@@ -362,6 +280,226 @@
     window.location.reload();
   }
 
+  // --- Custom student sign-in and sign-up forms (styled like the Hub) ------
+
+  function setFormError(form, message) {
+    const box = form.querySelector('[data-clerk-error]');
+    if (!box) {
+      return;
+    }
+    if (!message) {
+      box.hidden = true;
+      box.textContent = '';
+      return;
+    }
+    box.textContent = message;
+    box.hidden = false;
+  }
+
+  function clerkErrorText(error, fallback) {
+    const list = error && error.errors;
+    const first = Array.isArray(list) && list.length ? list[0] : null;
+    const code = first && first.code ? String(first.code) : '';
+    const known = {
+      form_identifier_not_found: 'No account found for that email or Student ID.',
+      form_password_incorrect: 'That password is not correct. Please try again.',
+      form_password_pwned: 'That password has appeared in a data breach. Please use a different password.',
+      form_password_length_is_too_short: 'Please use at least 15 characters for your password.',
+      form_password_character_type_required: 'Please use a stronger password with letters and numbers.',
+      form_username_invalid_character: 'Your Student ID can only use letters and numbers.',
+      form_username_invalid_length: 'Your Student ID must be between 4 and 64 characters.',
+      form_username_not_unique: 'This Student ID is already registered.',
+      form_identifier_exists: 'An account already exists for this email or Student ID.',
+      form_param_format_invalid: 'Please check the email address or Student ID and try again.',
+      form_code_incorrect: 'That code is not correct. Please check the email and try again.',
+      verification_expired: 'That code has expired. Please request a new one.',
+      verification_failed: 'That code is not correct. Please check the email and try again.'
+    };
+    if (code && known[code]) {
+      return known[code];
+    }
+    if (first && (first.longMessage || first.message)) {
+      return first.longMessage || first.message;
+    }
+    return (error && error.message) || fallback;
+  }
+
+  function splitName(fullName) {
+    const parts = fullName.trim().split(/\s+/);
+    const firstName = parts.shift() || '';
+    const lastName = parts.join(' ');
+    return { firstName, lastName };
+  }
+
+  function cleanStudentId(raw) {
+    // Clerk usernames cannot contain spaces, so "CS 2405006" becomes "CS2405006".
+    return raw.trim().replace(/\s+/g, '');
+  }
+
+  async function activateSession(clerk, sessionId, next) {
+    await clerk.setActive({ session: sessionId });
+    const result = await syncSession(clerk);
+    if (!result) {
+      return errorMessage || 'We could not sign you in. Please try again.';
+    }
+    window.location.replace(nextUrl(next));
+    return '';
+  }
+
+  function showVerifyForm(activeForm, email, flow) {
+    const verifyForm = authForms.find((form) => form.dataset.clerkForm === 'verify');
+    if (!verifyForm) {
+      return;
+    }
+    verifyFlow = flow;
+    const emailSlot = verifyForm.querySelector('[data-clerk-verify-email]');
+    if (emailSlot) {
+      emailSlot.textContent = email;
+    }
+    activeForm.hidden = true;
+    verifyForm.hidden = false;
+    const codeInput = verifyForm.querySelector('[name="code"]');
+    if (codeInput) {
+      codeInput.value = '';
+      codeInput.focus();
+    }
+  }
+
+  function wireAuthForms(clerk) {
+    authForms.forEach((form) => {
+      const kind = form.dataset.clerkForm;
+      const next = form.dataset.clerkNext || 'browse.php';
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        setFormError(form, '');
+
+        const button = form.querySelector('[data-clerk-submit]');
+        if (button) {
+          button.disabled = true;
+        }
+
+        try {
+          if (kind === 'signin') {
+            const rawIdentifier = form.querySelector('[name="identifier"]').value.trim();
+            const password = form.querySelector('[name="password"]').value;
+            if (rawIdentifier === '' || password === '') {
+              setFormError(form, 'Please enter your email or Student ID and your password.');
+              return;
+            }
+            const identifier = rawIdentifier.indexOf('@') !== -1 ? rawIdentifier : cleanStudentId(rawIdentifier);
+            const attempt = await clerk.client.signIn.create({ identifier: identifier, password: password });
+            if (attempt.status === 'complete' && attempt.createdSessionId) {
+              const failure = await activateSession(clerk, attempt.createdSessionId, next);
+              if (failure) {
+                setFormError(form, failure);
+              }
+              return;
+            }
+            if (attempt.status === 'needs_client_trust') {
+              await attempt.prepareSecondFactor({ strategy: 'email_code' });
+              const shown = identifier.indexOf('@') !== -1 ? identifier : 'the email linked to your Student ID';
+              showVerifyForm(form, shown, 'signin');
+              return;
+            }
+            setFormError(form, 'Sign-in needs another step that is not supported here. Please contact a campus admin.');
+            return;
+          }
+
+          if (kind === 'signup') {
+            const fullName = form.querySelector('[name="name"]').value.trim();
+            const email = form.querySelector('[name="email"]').value.trim();
+            const studentId = cleanStudentId(form.querySelector('[name="student_id"]').value);
+            const password = form.querySelector('[name="password"]').value;
+
+            if (fullName.length < 3) {
+              setFormError(form, 'Please enter your full name.');
+              return;
+            }
+            if (email === '' || email.indexOf('@') === -1) {
+              setFormError(form, 'Please enter a valid email address.');
+              return;
+            }
+            if (studentId.length < 4) {
+              setFormError(form, 'Please enter your Student ID, for example CS 2405006.');
+              return;
+            }
+            if (password.length < 15) {
+              setFormError(form, 'Please use at least 15 characters for your password.');
+              return;
+            }
+
+            const name = splitName(fullName);
+            const signUp = await clerk.client.signUp.create({
+              firstName: name.firstName,
+              lastName: name.lastName,
+              emailAddress: email,
+              username: studentId,
+              password: password
+            });
+
+            if (signUp.status === 'complete' && signUp.createdSessionId) {
+              const failure = await activateSession(clerk, signUp.createdSessionId, next);
+              if (failure) {
+                setFormError(form, failure);
+              }
+              return;
+            }
+
+            await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+            showVerifyForm(form, email, 'signup');
+            return;
+          }
+
+          if (kind === 'verify') {
+            const code = form.querySelector('[name="code"]').value.trim();
+            if (code === '') {
+              setFormError(form, 'Please enter the verification code from your email.');
+              return;
+            }
+            if (verifyFlow === 'signin') {
+              const signIn = clerk.client.signIn;
+              if (!signIn || signIn.status === null) {
+                setFormError(form, 'Your sign-in session expired. Please log in again.');
+                return;
+              }
+              const result = await signIn.attemptSecondFactor({ strategy: 'email_code', code: code });
+              if (result.status === 'complete' && result.createdSessionId) {
+                const failure = await activateSession(clerk, result.createdSessionId, next);
+                if (failure) {
+                  setFormError(form, failure);
+                }
+                return;
+              }
+              setFormError(form, 'Verification is not complete yet. Please check the code and try again.');
+              return;
+            }
+            const signUp = clerk.client.signUp;
+            if (!signUp || signUp.status === null) {
+              setFormError(form, 'Your sign-up session expired. Please create your account again.');
+              return;
+            }
+            const result = await signUp.attemptEmailAddressVerification({ code: code });
+            if (result.status === 'complete' && result.createdSessionId) {
+              const failure = await activateSession(clerk, result.createdSessionId, next);
+              if (failure) {
+                setFormError(form, failure);
+              }
+              return;
+            }
+            setFormError(form, 'Verification is not complete yet. Please check the code and try again.');
+          }
+        } catch (error) {
+          setFormError(form, clerkErrorText(error, 'Something went wrong. Please try again.'));
+        } finally {
+          if (button) {
+            button.disabled = false;
+          }
+        }
+      });
+    });
+  }
+
   document.addEventListener('click', async (event) => {
     const target = event.target instanceof Element ? event.target.closest('[data-clerk-logout]') : null;
     if (!target) {
@@ -407,16 +545,14 @@
 
       const result = await syncSession(clerk);
       if (!result) {
-        if (authMount) {
+        if (profileMount) {
           showMountError(errorMessage || 'We could not sign you in. Please try again.');
-        } else if (profileMount) {
-          showMountError(errorMessage || 'We could not load your profile.');
         }
         return;
       }
 
-      if (authMount) {
-        window.location.replace(nextUrl(authMount.dataset.clerkNext || 'browse.php'));
+      if (authForms.length > 0) {
+        window.location.replace(nextUrl(authForms[0].dataset.clerkNext || 'browse.php'));
         return;
       }
 
@@ -430,9 +566,8 @@
       return;
     }
 
-    if (authMount) {
-      watchAuthCompletion(clerk);
-      mountAuth(clerk);
+    if (authForms.length > 0) {
+      wireAuthForms(clerk);
       return;
     }
 

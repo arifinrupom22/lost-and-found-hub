@@ -52,6 +52,26 @@
   display: none;
 }
 
+/* Custom Clerk-powered student forms */
+.clerk-form[hidden] {
+  display: none;
+}
+
+.clerk-form .form-error[hidden] {
+  display: none;
+}
+
+.clerk-verify-note {
+  margin: 0 0 18px;
+  color: #4b5f78;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.clerk-verify-note strong {
+  color: #0f1b2d;
+}
+
 .clerk-loading {
   color: #5b6f88;
   font-size: 0.94rem;

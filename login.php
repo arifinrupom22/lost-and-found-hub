@@ -119,12 +119,36 @@ render_header([
         <a href="signup.php<?= $next !== 'browse.php' ? '?next=' . urlencode($next) : '' ?>"<?= $mode === 'signup' ? ' class="is-active"' : '' ?>>Create account</a>
       </div>
 
-      <div id="clerk-auth-mount" class="clerk-mount" data-clerk-view="<?= $mode === 'signup' ? 'signup' : 'signin' ?>" data-clerk-next="<?= e($next) ?>">
-        <p class="clerk-loading">Loading secure sign-in…</p>
-      </div>
-      <noscript><p class="clerk-error">JavaScript is needed for secure Clerk sign-in. Enable JavaScript and refresh this page.</p></noscript>
+      <?php if ($mode === 'signup'): ?>
+      <form class="clerk-form" data-clerk-form="signup" data-clerk-next="<?= e($next) ?>" novalidate>
+        <div class="form-field"><label for="name">Full name <span class="required">*</span></label><input type="text" id="name" name="name" placeholder="e.g. Arifin Rupom" autocomplete="name" required></div>
+        <div class="form-field"><label for="email">Email address <span class="required">*</span></label><input type="email" id="email" name="email" placeholder="you@niter.edu.bd" autocomplete="email" required></div>
+        <div class="form-field"><label for="student_id">Student ID <span class="required">*</span></label><input type="text" id="student_id" name="student_id" placeholder="e.g. CS 2405006" autocomplete="username" required></div>
+        <div class="form-field"><label for="password">Password <span class="required">*</span></label><input type="password" id="password" name="password" autocomplete="new-password" required><p class="form-hint">Use at least 15 characters.</p></div>
+        <p class="form-error form-error-banner" data-clerk-error role="alert" hidden></p>
+        <button class="button button-primary button-full" type="submit" data-clerk-submit>Create account <span aria-hidden="true">↗</span></button>
+        <p class="auth-switch">Already registered? <a href="login.php<?= $next !== 'browse.php' ? '?next=' . urlencode($next) : '' ?>">Log in instead</a>.</p>
+      </form>
 
-      <p class="clerk-hint">Your username is your <strong>Student ID</strong> (for example <strong>CS2405006</strong>). You can edit your name, email, Student ID and password in <strong>Settings</strong> after login.</p>
+      <?php else: ?>
+      <form class="clerk-form" data-clerk-form="signin" data-clerk-next="<?= e($next) ?>" novalidate>
+        <div class="form-field"><label for="identifier">Email address or Student ID</label><input type="text" id="identifier" name="identifier" placeholder="you@niter.edu.bd" autocomplete="username" required></div>
+        <div class="form-field"><label for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
+        <p class="form-error form-error-banner" data-clerk-error role="alert" hidden></p>
+        <button class="button button-primary button-full" type="submit" data-clerk-submit>Log in <span aria-hidden="true">↗</span></button>
+        <p class="auth-switch">New to the Hub? <a href="signup.php<?= $next !== 'browse.php' ? '?next=' . urlencode($next) : '' ?>">Create an account</a>.</p>
+      </form>
+      <?php endif; ?>
+
+      <form class="clerk-form" data-clerk-form="verify" data-clerk-next="<?= e($next) ?>" hidden novalidate>
+        <p class="clerk-verify-note">We sent a verification code to <strong data-clerk-verify-email></strong>. Enter the code to continue.</p>
+        <div class="form-field"><label for="code">Verification code <span class="required">*</span></label><input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code" required></div>
+        <p class="form-error form-error-banner" data-clerk-error role="alert" hidden></p>
+        <button class="button button-primary button-full" type="submit" data-clerk-submit>Verify code <span aria-hidden="true">↗</span></button>
+        <p class="auth-switch"><a href="<?= $mode === 'signup' ? 'signup.php' : 'login.php' ?><?= $next !== 'browse.php' ? '?next=' . urlencode($next) : '' ?>">← Start again</a></p>
+      </form>
+
+      <noscript><p class="clerk-error">JavaScript is needed for sign-in. Enable JavaScript and refresh this page.</p></noscript>
       <p class="clerk-admin-link">Campus admin? <a href="login.php?admin=1<?= $next !== 'browse.php' ? '&next=' . urlencode($next) : '' ?>">Use admin login</a></p>
     <?php else: ?>
       <?php if (!$adminMode): ?>
