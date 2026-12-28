@@ -74,7 +74,9 @@ if (is_post()) {
             flash('success', 'Welcome back, ' . $admin['name'] . '!');
             redirect($next === 'browse.php' ? 'admin.php' : $next);
         } elseif ($clerkEnabled) {
-            $errors['general'] = 'Student login now uses Clerk. Use the student login page, or log in here with an admin account.';
+            $errors['general'] = $adminMode
+                ? 'That admin email and password combination was not recognised.'
+                : 'Student login now uses Clerk. Use the student login page, or log in here with an admin account.';
         } elseif ($user === null || password_verify($password, (string) $user['password_hash']) === false) {
             $errors['general'] = 'That email and password combination was not recognised.';
         } else {
