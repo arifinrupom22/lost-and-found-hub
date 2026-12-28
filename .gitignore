@@ -1,0 +1,12 @@
+# Local / private files — do not commit or deploy
+.cloud-attachments/
+.freebuff/
+_shots/
+php-server.log
+*.log
+data/*.sqlite
+data/*.json
+database/backup_before_er_migration.sql
+.env
+/vendor/
+composer.phar

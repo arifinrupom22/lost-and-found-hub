@@ -1,0 +1,195 @@
+/* Clerk sign-in, sign-up and profile settings — matched to the Hub light cards */
+
+.clerk-mount {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.clerk-mount > * {
+  width: 100%;
+}
+
+.auth-card-clerk {
+  overflow: hidden;
+}
+
+.auth-card-clerk .cl-rootBox,
+.auth-card-clerk .cl-cardBox {
+  width: 100%;
+  max-width: 100%;
+}
+
+.auth-card-clerk .cl-card,
+.settings-profile-card #clerk-profile .cl-card {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+.clerk-loading {
+  color: #5b6f88;
+  font-size: 0.94rem;
+  text-align: center;
+  margin: 24px 0;
+}
+
+.clerk-error {
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #f0b8b2;
+  border-radius: 12px;
+  background: #fff5f4;
+  color: #8a1c14;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.clerk-hint {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #e8e3da;
+  color: #4b5f78;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.clerk-hint strong {
+  color: #0f1b2d;
+}
+
+.clerk-admin-link {
+  margin: 12px 0 0;
+  color: #4b5f78;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.clerk-admin-link a {
+  color: #0e7c86;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Settings page */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  align-items: start;
+}
+
+.settings-profile-card {
+  padding: 26px;
+  border: 1px solid #e8e3da;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 18px 44px rgba(12, 28, 56, 0.08);
+  min-width: 0;
+}
+
+.settings-profile-card #clerk-profile {
+  width: 100%;
+  min-height: 320px;
+}
+
+.settings-profile-card #clerk-profile .cl-rootBox,
+.settings-profile-card #clerk-profile .cl-cardBox {
+  width: 100%;
+  max-width: 100%;
+}
+
+.settings-profile-card #clerk-profile .cl-card {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+
+.settings-side {
+  display: grid;
+  gap: 18px;
+}
+
+.settings-side-card {
+  padding: 22px;
+  border: 1px solid #e8e3da;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 14px 34px rgba(12, 28, 56, 0.06);
+}
+
+.settings-side-card h2 {
+  font-size: 1.05rem;
+  margin: 0 0 14px;
+  color: #0f1b2d;
+}
+
+.settings-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.settings-facts li {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee9e0;
+}
+
+.settings-facts li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.settings-facts span {
+  color: #687b93;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.settings-facts strong {
+  color: #0f1b2d;
+  font-size: 0.98rem;
+  word-break: break-word;
+}
+
+.settings-note {
+  margin: 0;
+  color: #4b5f78;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.settings-sync-note {
+  margin: 14px 0 0;
+  color: #0e7c86;
+  font-size: 0.84rem;
+}
+
+.settings-sync-note.is-error {
+  color: #b42318;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+}

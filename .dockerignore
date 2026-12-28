@@ -1,0 +1,17 @@
+# Local-only files that should not go into the Docker image
+.git
+.gitignore
+.env
+.env.*
+.freebuff
+.cloud-attachments
+_shots
+database
+data
+vendor
+composer.phar
+php-server.log
+*.log
+*.sql
+.DS_Store
+Thumbs.db

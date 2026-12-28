@@ -1,0 +1,17 @@
+{
+    "name": "lost-found-hub/lost-found-hub",
+    "description": "NITER campus Lost & Found Hub — PHP + MySQL app with Clerk student authentication.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "clerkinc/backend-php": "^3.1"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

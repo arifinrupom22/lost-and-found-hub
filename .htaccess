@@ -1,0 +1,12 @@
+# Lost & Found Hub — Apache hardening for local XAMPP and shared hosting.
+Options -Indexes
+
+# Never serve environment, dependency, schema or docs files.
+<FilesMatch "^(\.env(\..*)?|\.git.*|Dockerfile|\.dockerignore|composer\.(json|lock)|.*\.(sql|md|log|ini|sh))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|database|data|docker|vendor|_shots|\.git|\.freebuff)(/|$) - [F,L]
+</IfModule>

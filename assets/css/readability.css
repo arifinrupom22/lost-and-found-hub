@@ -1,0 +1,367 @@
+/* ==========================================================================
+   Readability layer
+   The original design system used 6–11px type for labels, captions and
+   metadata. Those sizes are unreadable on real devices, so this layer
+   re-establishes a legible scale: nothing below 11px, body copy at 15–16px,
+   and metadata at 13px.
+   ========================================================================== */
+
+:root {
+  --fs-2xs: 11px;   /* micro labels, badges */
+  --fs-xs: 12px;    /* small captions */
+  --fs-sm: 13px;    /* metadata, table text */
+  --fs-base: 15px;  /* body copy */
+  --fs-md: 16px;    /* lead paragraphs */
+  --fs-lg: 18px;    /* card titles */
+  --fs-xl: 21px;    /* section subtitles */
+}
+
+/* --- Base ---------------------------------------------------------------- */
+body {
+  font-size: var(--fs-base);
+  line-height: 1.7;
+}
+
+/* --- Micro labels: kickers, eyebrow, badges, chips ---------------------- */
+.eyebrow,
+.section-kicker,
+.stats-intro .section-kicker,
+.campus-kicker,
+.cta-inner .section-kicker,
+.footer-label,
+.item-status,
+.visual-label,
+.stat-top,
+.step-number span,
+.map-label,
+.map-live,
+.found-tag,
+.demo-label,
+.cta-side-note > span:first-child,
+.campus-index,
+.hero-bottom,
+.form-status,
+.auth-tabs,
+.tip-index {
+  font-size: var(--fs-2xs);
+}
+
+.eyebrow,
+.section-kicker,
+.stats-intro .section-kicker,
+.campus-kicker,
+.cta-inner .section-kicker,
+.footer-label,
+.map-label,
+.map-live,
+.found-tag,
+.demo-label,
+.cta-side-note > span:first-child {
+  letter-spacing: 1px;
+}
+
+/* --- Small captions ------------------------------------------------------ */
+.item-category,
+.category-card small,
+.art-caption strong,
+.art-caption small,
+.found-info strong,
+.found-info small,
+.step-card p,
+.privacy-list p,
+.stat-card small,
+.map-footer,
+.map-compass,
+.stat-name,
+.hero-note,
+.hero-note strong,
+.footer-brand-col p,
+.footer-links,
+.footer-bottom,
+.footer-contact > span:last-child,
+.items-bottom,
+.item-meta,
+.privacy-copy p,
+.section-description,
+.process-heading p,
+.campus-content p,
+.cta-inner p,
+.stats-intro p,
+.hero-lede,
+.form-hint,
+.aside-note-text,
+.mini-list,
+.tip-list p,
+.faq-card p,
+.browse-summary p,
+.auth-intro p,
+.auth-benefits,
+.auth-switch,
+.detail-description p,
+.claim-panel > p,
+.claim-done p,
+.empty-state {
+  font-size: var(--fs-sm);
+}
+
+/* --- Body copy ----------------------------------------------------------- */
+.hero-lede,
+.section-description,
+.process-heading p,
+.privacy-copy p,
+.campus-content p,
+.cta-inner p,
+.form-hint,
+.aside-note-text,
+.tip-list p,
+.faq-card p,
+.browse-summary p,
+.auth-intro p,
+.auth-benefits,
+.detail-description p,
+.claim-panel > p,
+.claim-done p {
+  line-height: 1.8;
+}
+
+.privacy-list p,
+.stat-card small,
+.category-card small,
+.found-info small,
+.items-bottom,
+.footer-brand-col p,
+.footer-links,
+.footer-bottom,
+.footer-contact > span:last-child {
+  line-height: 1.75;
+}
+
+/* --- Interactive + titles ------------------------------------------------ */
+.button {
+  font-size: var(--fs-sm);
+}
+
+.button-small {
+  font-size: var(--fs-xs);
+}
+
+.text-link,
+.privacy-link,
+.item-link,
+.filter-reset {
+  font-size: var(--fs-sm);
+}
+
+.item-body h3 {
+  font-size: var(--fs-lg);
+  letter-spacing: -.3px;
+}
+
+.step-card h3 {
+  font-size: var(--fs-lg);
+}
+
+.privacy-list h3 {
+  font-size: var(--fs-base);
+}
+
+.category-card > span:nth-of-type(2) {
+  font-size: var(--fs-md);
+}
+
+.stat-name {
+  font-size: var(--fs-sm);
+}
+
+.stat-top {
+  font-size: var(--fs-2xs);
+}
+
+.step-number {
+  font: 700 var(--fs-sm) var(--display);
+}
+
+.step-number span {
+  font: 700 var(--fs-2xs) var(--body);
+}
+
+.item-meta {
+  font-size: var(--fs-sm);
+}
+
+.item-status,
+.visual-label {
+  font-size: var(--fs-2xs);
+}
+
+.footer-brand-col p {
+  font-size: var(--fs-sm);
+}
+
+.footer-links {
+  font-size: var(--fs-sm);
+}
+
+.footer-bottom {
+  font-size: var(--fs-xs);
+}
+
+.footer-contact > span:last-child {
+  font-size: var(--fs-xs);
+}
+
+.toast-message {
+  font-size: var(--fs-sm);
+}
+
+.empty-state {
+  font-size: var(--fs-sm);
+}
+
+.art-caption strong {
+  font-size: var(--fs-xs);
+}
+
+.art-caption small {
+  font-size: var(--fs-2xs);
+}
+
+.found-info strong {
+  font-size: var(--fs-sm);
+}
+
+.found-info small {
+  font-size: var(--fs-xs);
+}
+
+.map-footer {
+  font-size: var(--fs-xs);
+}
+
+.map-compass {
+  font-size: var(--fs-2xs);
+}
+
+.map-compass b {
+  font-size: var(--fs-sm);
+}
+
+/* Decorative glyphs keep their proportions but never drop below the floor */
+.floating-key span {
+  font-size: var(--fs-xs);
+}
+
+.avatar-stack i {
+  font-size: var(--fs-xs);
+}
+
+.cta-side-note p {
+  font: 500 var(--fs-md)/1.7 var(--display);
+}
+
+.cta-side-mark {
+  font-size: var(--fs-sm);
+}
+
+.avatar-stack i {
+  font-size: var(--fs-xs);
+}
+
+.found-check {
+  font-size: var(--fs-sm);
+}
+
+.privacy-check {
+  font-size: var(--fs-xs);
+}
+
+.dialog-status {
+  font-size: var(--fs-2xs);
+}
+
+.stat-card strong {
+  font-size: 32px;
+}
+
+.stats-intro h2 {
+  font-size: 31px;
+}
+
+/* --- Responsive overrides that previously shrank type -------------------- */
+@media (max-width: 1000px) {
+  .stat-name {
+    font-size: var(--fs-xs);
+  }
+}
+
+@media (max-width: 760px) {
+  .item-meta {
+    font-size: var(--fs-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .eyebrow {
+    font-size: var(--fs-2xs);
+  }
+
+  .hero-lede {
+    font-size: var(--fs-md);
+  }
+
+  .hero-actions .button {
+    font-size: var(--fs-sm);
+  }
+
+  .hero-bottom {
+    font-size: var(--fs-2xs);
+  }
+
+  .hero-bottom-right {
+    font-size: var(--fs-xs);
+  }
+
+  .stat-top {
+    font-size: var(--fs-2xs);
+  }
+
+  .text-link {
+    font-size: var(--fs-sm);
+  }
+
+  .category-card small {
+    font-size: var(--fs-xs);
+  }
+
+  .category-card > span:nth-of-type(2) {
+    font-size: var(--fs-md);
+  }
+
+  .items-bottom {
+    font-size: var(--fs-xs);
+  }
+
+  .step-card p {
+    font-size: var(--fs-xs);
+  }
+
+  .privacy-list p {
+    font-size: var(--fs-xs);
+  }
+
+  .cta-inner p {
+    font-size: var(--fs-sm);
+  }
+
+  .cta-actions .button {
+    font-size: var(--fs-sm);
+  }
+
+  .footer-links {
+    font-size: var(--fs-sm);
+  }
+
+  .footer-bottom {
+    font-size: var(--fs-xs);
+  }
+}
