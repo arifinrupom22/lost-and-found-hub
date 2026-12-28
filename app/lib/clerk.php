@@ -31,6 +31,7 @@ function clerk_enabled(): bool
 {
     return CLERK_PUBLISHABLE_KEY !== ''
         && CLERK_SECRET_KEY !== ''
+        && clerk_frontend_api() !== ''
         && is_file(BASE_PATH . '/vendor/autoload.php');
 }
 
