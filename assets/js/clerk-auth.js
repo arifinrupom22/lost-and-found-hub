@@ -73,6 +73,8 @@
       card: { background: 'transparent', boxShadow: 'none', border: 0, width: '100%', maxWidth: '100%', padding: 0 },
       footer: { background: 'transparent' },
       footerItem: { display: 'none' },
+      socialButtonsRoot: { display: 'none' },
+      dividerRow: { display: 'none' },
       headerTitle: { color: '#0f1b2d', fontFamily: 'Manrope, sans-serif' },
       headerSubtitle: { color: '#4b5f78' },
       formFieldLabel: { color: '#24364d' },

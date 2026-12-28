@@ -46,6 +46,12 @@
   display: none;
 }
 
+/* Keep the student form simple: Student ID, email and password only */
+.auth-card-clerk .cl-socialButtonsRoot,
+.auth-card-clerk .cl-dividerRow {
+  display: none;
+}
+
 .clerk-loading {
   color: #5b6f88;
   font-size: 0.94rem;
