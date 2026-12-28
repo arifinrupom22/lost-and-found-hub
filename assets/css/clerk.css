@@ -121,6 +121,77 @@
 
 /* Settings page */
 
+/* Clerk "Verification required" modal (asks for the current password) */
+.cl-modalBackdrop {
+  background: rgba(3, 8, 18, 0.62) !important;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  z-index: 1000;
+}
+
+.cl-modalContent {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px)) !important;
+  max-width: min(420px, calc(100vw - 32px)) !important;
+  padding: 28px 26px 24px !important;
+  border: 1px solid #e8e3da !important;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  box-shadow: 0 28px 70px rgba(3, 8, 18, 0.35) !important;
+  overflow: visible !important;
+}
+
+.cl-modalContent .cl-cardBox,
+.cl-modalContent .cl-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.cl-modalContent .cl-headerTitle,
+.cl-modalContent h1 {
+  margin: 0 0 8px;
+  color: #0f1b2d;
+  font-family: 'Manrope', 'DM Sans', system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cl-modalContent .cl-headerSubtitle,
+.cl-modalContent p {
+  color: #4b5f78;
+  line-height: 1.5;
+}
+
+.cl-modalContent .cl-formButtonPrimary {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  background: #0e7c86;
+  font-weight: 600;
+}
+
+.cl-modalContent .cl-formButtonReset {
+  color: #0e7c86;
+  font-weight: 600;
+}
+
+.cl-modalContent .cl-modalCloseButton {
+  top: 14px !important;
+  right: 14px !important;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f2f4f7;
+}
+
 .settings-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;

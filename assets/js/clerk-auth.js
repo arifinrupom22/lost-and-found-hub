@@ -67,8 +67,8 @@
       navbar: { background: '#ffffff' },
       pageScrollBox: { background: 'transparent' },
       profilePage: { background: 'transparent' },
-      modalContent: { background: '#ffffff' },
-      modalBackdrop: { background: 'rgba(3, 8, 18, 0.72)' }
+      modalContent: { background: '#ffffff', borderRadius: '20px', boxShadow: '0 28px 70px rgba(3, 8, 18, 0.35)' },
+      modalBackdrop: { background: 'rgba(3, 8, 18, 0.62)', backdropFilter: 'blur(3px)' }
     }
   };
 

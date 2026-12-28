@@ -46,7 +46,7 @@ function render_header(array $options = []): void
   <link rel="stylesheet" href="assets/css/admin.css">
   <link rel="stylesheet" href="assets/css/motion.css">
   <link rel="stylesheet" href="assets/css/theme.css?v=2">
-  <link rel="stylesheet" href="assets/css/clerk.css?v=4">
+  <link rel="stylesheet" href="assets/css/clerk.css?v=5">
   <?php if (clerk_enabled()): ?>
   <meta name="clerk-publishable-key" content="<?= e(CLERK_PUBLISHABLE_KEY) ?>">
   <meta name="clerk-frontend-api" content="<?= e(clerk_frontend_api()) ?>">
