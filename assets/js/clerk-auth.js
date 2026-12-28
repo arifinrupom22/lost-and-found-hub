@@ -301,7 +301,7 @@
     const first = Array.isArray(list) && list.length ? list[0] : null;
     const code = first && first.code ? String(first.code) : '';
     const known = {
-      form_identifier_not_found: 'No account found for that email or Student ID.',
+      form_identifier_not_found: 'No account found for that email or Student ID. If you are new, create an account first.',
       form_password_incorrect: 'That password is not correct. Please try again.',
       form_password_pwned: 'That password has appeared in a data breach. Please use a different password.',
       form_password_length_is_too_short: 'Please use at least 15 characters for your password.',

@@ -765,10 +765,8 @@ SQL;
                 if ($linked !== '' && $linked !== $clerkId) {
                     throw new RuntimeException('This Student ID is already linked to another account.');
                 }
-                $existingEmail = strtolower(trim((string) ($byStudent['email'] ?? '')));
-                if ($existingEmail !== '' && !str_ends_with($existingEmail, '@users.noreply.local') && $existingEmail !== $email) {
-                    throw new RuntimeException('This Student ID is already linked to a different campus email. Sign in with your campus email or contact an admin.');
-                }
+                // Not linked to Clerk yet (for example a seeded demo account):
+                // the verified Clerk sign-up becomes the owner of this Student ID.
                 $existing = $byStudent;
             }
         }
