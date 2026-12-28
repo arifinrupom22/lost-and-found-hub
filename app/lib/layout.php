@@ -103,7 +103,7 @@ function render_footer(): void
   <?php if (clerk_enabled() && clerk_script_url() !== ''): ?>
   <script defer crossorigin="anonymous" src="<?= e(clerk_frontend_api()) ?>/npm/@clerk/ui@1/dist/ui.browser.js"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="<?= e(CLERK_PUBLISHABLE_KEY) ?>" src="<?= e(clerk_script_url()) ?>"></script>
-  <script src="assets/js/clerk-auth.js?v=9" defer></script>
+  <script src="assets/js/clerk-auth.js?v=11" defer></script>
   <?php endif; ?>
   <script src="assets/js/script.js" defer></script>
   <script src="assets/js/motion.js" defer></script>

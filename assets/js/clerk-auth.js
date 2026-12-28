@@ -77,7 +77,9 @@
   let mountedProfile = false;
   let profileWatchStarted = false;
   let clerkLoaded = false;
+  let loadPromise = null;
   let verifyFlow = 'signup';
+  let resetReturnKind = 'signin';
 
   async function ensureLoaded(clerk) {
     if (clerkLoaded) {
@@ -86,12 +88,40 @@
     if (!window.__internal_ClerkUICtor) {
       throw new Error('Clerk UI bundle is not loaded.');
     }
-    await clerk.load({
-      ui: { ClerkUI: window.__internal_ClerkUICtor },
-      localization: localization,
-      appearance: appearance
+    if (!loadPromise) {
+      loadPromise = clerk.load({
+        ui: { ClerkUI: window.__internal_ClerkUICtor },
+        localization: localization,
+        appearance: appearance
+      }).then(() => {
+        clerkLoaded = true;
+      }).catch((error) => {
+        loadPromise = null;
+        throw error;
+      });
+    }
+    await loadPromise;
+  }
+
+  // Wait for the Clerk script and finish loading it. Returns an error text
+  // instead of failing silently, so the forms can show what went wrong.
+  async function readyClerk() {
+    const clerk = await waitForClerk(15000);
+    if (!clerk) {
+      return { clerk: null, error: 'Secure sign-in could not load. Check your internet connection and refresh the page.' };
+    }
+    try {
+      await ensureLoaded(clerk);
+    } catch (error) {
+      return { clerk: null, error: 'Secure sign-in could not load. Refresh the page and try again.' };
+    }
+    return { clerk: clerk, error: '' };
+  }
+
+  function showErrorOnForms(message) {
+    authForms.forEach((form) => {
+      setFormError(form, message);
     });
-    clerkLoaded = true;
   }
 
   function waitForClerk(timeoutMs = 12000) {
@@ -150,6 +180,15 @@
 
     syncPromise = (async () => {
       try {
+        // Right after sign-in the Clerk session object can take a moment to appear.
+        const waitUntil = Date.now() + 3000;
+        while (!clerk.session && Date.now() < waitUntil) {
+          await new Promise((resolve) => window.setTimeout(resolve, 50));
+        }
+        if (!clerk.session) {
+          errorMessage = 'Your sign-in session is not ready. Please try again.';
+          return null;
+        }
         const token = await clerk.session.getToken();
         if (!token) {
           errorMessage = 'Your sign-in session is not ready. Please try again.';
@@ -371,6 +410,37 @@
     return '';
   }
 
+  function showResetForm() {
+    if (authForms.length === 0) {
+      return;
+    }
+    authForms.forEach((item) => {
+      if (item.dataset.clerkForm !== 'reset-request') {
+        if (!item.hidden && item.dataset.clerkForm !== 'verify' && item.dataset.clerkForm !== 'reset-confirm') {
+          resetReturnKind = item.dataset.clerkForm || 'signin';
+        }
+        item.hidden = true;
+      }
+      setFormError(item, '');
+    });
+    const requestForm = authForms.find((item) => item.dataset.clerkForm === 'reset-request');
+    if (requestForm) {
+      requestForm.hidden = false;
+      const input = requestForm.querySelector('[name="identifier"]');
+      if (input) {
+        input.focus();
+      }
+    }
+  }
+
+  function showReturnForm() {
+    authForms.forEach((item) => {
+      const kind = item.dataset.clerkForm;
+      item.hidden = kind !== resetReturnKind;
+      setFormError(item, '');
+    });
+  }
+
   function showVerifyForm(activeForm, email, flow) {
     const verifyForm = authForms.find((form) => form.dataset.clerkForm === 'verify');
     if (!verifyForm) {
@@ -390,7 +460,7 @@
     }
   }
 
-  function wireAuthForms(clerk) {
+  function wireAuthForms() {
     authForms.forEach((form) => {
       const kind = form.dataset.clerkForm;
       const next = form.dataset.clerkNext || 'browse.php';
@@ -405,6 +475,13 @@
         }
 
         try {
+          const ready = await readyClerk();
+          const clerk = ready.clerk;
+          if (!clerk) {
+            setFormError(form, ready.error);
+            return;
+          }
+
           if (kind === 'signin') {
             const rawIdentifier = form.querySelector('[name="identifier"]').value.trim();
             const password = form.querySelector('[name="password"]').value;
@@ -476,6 +553,67 @@
             return;
           }
 
+          if (kind === 'reset-request') {
+            const rawReset = form.querySelector('[name="identifier"]').value.trim();
+            if (rawReset === '') {
+              setFormError(form, 'Please enter your email or Student ID.');
+              return;
+            }
+            const resetIdentifier = rawReset.indexOf('@') !== -1 ? rawReset : cleanStudentId(rawReset);
+            await clerk.client.signIn.create({
+              strategy: 'reset_password_email_code',
+              identifier: resetIdentifier
+            });
+            const confirmForm = authForms.find((item) => item.dataset.clerkForm === 'reset-confirm');
+            const shown = resetIdentifier.indexOf('@') !== -1 ? resetIdentifier : 'the email linked to ' + resetIdentifier;
+            if (confirmForm) {
+              const slot = confirmForm.querySelector('[data-clerk-reset-email]');
+              if (slot) {
+                slot.textContent = shown;
+              }
+              form.hidden = true;
+              confirmForm.hidden = false;
+              setFormError(confirmForm, '');
+              const codeInput = confirmForm.querySelector('[name="code"]');
+              if (codeInput) {
+                codeInput.value = '';
+                codeInput.focus();
+              }
+            }
+            return;
+          }
+
+          if (kind === 'reset-confirm') {
+            const resetCode = form.querySelector('[name="code"]').value.trim();
+            const newPassword = form.querySelector('[name="password"]').value;
+            if (resetCode === '') {
+              setFormError(form, 'Please enter the reset code from your email.');
+              return;
+            }
+            if (newPassword.length < 15) {
+              setFormError(form, 'Please use at least 15 characters for your new password.');
+              return;
+            }
+            const resetAttempt = clerk.client.signIn;
+            if (!resetAttempt || resetAttempt.status === null) {
+              setFormError(form, 'Your reset session expired. Please send a new code.');
+              return;
+            }
+            let resetResult = await resetAttempt.attemptFirstFactor({ strategy: 'reset_password_email_code', code: resetCode });
+            if (resetResult.status === 'needs_new_password') {
+              resetResult = await resetResult.resetPassword({ password: newPassword });
+            }
+            if (resetResult.status === 'complete' && resetResult.createdSessionId) {
+              const failure = await activateSession(clerk, resetResult.createdSessionId, next);
+              if (failure) {
+                setFormError(form, failure);
+              }
+              return;
+            }
+            setFormError(form, 'Your password was not changed yet. Please check the code and try again.');
+            return;
+          }
+
           if (kind === 'verify') {
             const code = form.querySelector('[name="code"]').value.trim();
             if (code === '') {
@@ -525,6 +663,19 @@
     });
   }
 
+  document.addEventListener('click', (event) => {
+    const element = event.target instanceof Element ? event.target : null;
+    if (element && element.closest('[data-clerk-forgot]')) {
+      event.preventDefault();
+      showResetForm();
+      return;
+    }
+    if (element && element.closest('[data-clerk-back-login]')) {
+      event.preventDefault();
+      showReturnForm();
+    }
+  });
+
   document.addEventListener('click', async (event) => {
     const target = event.target instanceof Element ? event.target.closest('[data-clerk-logout]') : null;
     if (!target) {
@@ -547,18 +698,19 @@
     window.location.href = 'logout.php?local=1';
   });
 
-  (async function init() {
-    const clerk = await waitForClerk();
-    if (!clerk) {
-      showMountError('Secure sign-in is unavailable right now. Refresh the page to try again.');
-      return;
-    }
+  // Attach the form handlers first, so a slow or failed Clerk script still
+  // gives the student an error message instead of a silent page reload.
+  if (authForms.length > 0) {
+    wireAuthForms();
+  }
 
-    try {
-      await ensureLoaded(clerk);
-    } catch (error) {
-      console.error('Clerk load failed:', error);
-      showMountError('Secure sign-in could not load. Refresh the page to try again.');
+  (async function init() {
+    const ready = await readyClerk();
+    const clerk = ready.clerk;
+    if (!clerk) {
+      console.error('Clerk load failed:', ready.error);
+      showMountError(ready.error);
+      showErrorOnForms(ready.error);
       return;
     }
 
@@ -592,7 +744,10 @@
     }
 
     if (authForms.length > 0) {
-      wireAuthForms(clerk);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reset') === '1') {
+        showResetForm();
+      }
       return;
     }
 

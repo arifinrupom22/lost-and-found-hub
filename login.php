@@ -139,8 +139,25 @@ render_header([
         <p class="form-error form-error-banner" data-clerk-error role="alert" hidden></p>
         <button class="button button-primary button-full" type="submit" data-clerk-submit>Log in <span aria-hidden="true">↗</span></button>
         <p class="auth-switch">New to the Hub? <a href="signup.php<?= $next !== 'browse.php' ? '?next=' . urlencode($next) : '' ?>">Create an account</a>.</p>
+        <p class="auth-switch"><a href="login.php?reset=1<?= $next !== 'browse.php' ? '&next=' . urlencode($next) : '' ?>" data-clerk-forgot>Forgot password?</a></p>
       </form>
       <?php endif; ?>
+
+      <form class="clerk-form" data-clerk-form="reset-request" data-clerk-next="<?= e($next) ?>" hidden novalidate>
+        <div class="form-field"><label for="reset_identifier">Email address or Student ID</label><input type="text" id="reset_identifier" name="identifier" placeholder="you@niter.edu.bd" autocomplete="username" required></div>
+        <p class="form-error form-error-banner" data-clerk-error role="alert" hidden></p>
+        <button class="button button-primary button-full" type="submit" data-clerk-submit>Send reset code <span aria-hidden="true">↗</span></button>
+        <p class="auth-switch"><a href="login.php<?= $next !== 'browse.php' ? '?next=' . urlencode($next) : '' ?>" data-clerk-back-login>← Back to log in</a></p>
+      </form>
+
+      <form class="clerk-form" data-clerk-form="reset-confirm" data-clerk-next="<?= e($next) ?>" hidden novalidate>
+        <p class="clerk-verify-note">We sent a reset code to <strong data-clerk-reset-email></strong>. Enter the code and choose a new password.</p>
+        <div class="form-field"><label for="reset_code">Reset code <span class="required">*</span></label><input type="text" id="reset_code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code" required></div>
+        <div class="form-field"><label for="reset_password">New password <span class="required">*</span></label><input type="password" id="reset_password" name="password" autocomplete="new-password" required><p class="form-hint">Use at least 15 characters.</p></div>
+        <p class="form-error form-error-banner" data-clerk-error role="alert" hidden></p>
+        <button class="button button-primary button-full" type="submit" data-clerk-submit>Save new password <span aria-hidden="true">↗</span></button>
+        <p class="auth-switch"><a href="login.php<?= $next !== 'browse.php' ? '?next=' . urlencode($next) : '' ?>">← Start again</a></p>
+      </form>
 
       <form class="clerk-form" data-clerk-form="verify" data-clerk-next="<?= e($next) ?>" hidden novalidate>
         <p class="clerk-verify-note">We sent a verification code to <strong data-clerk-verify-email></strong>. Enter the code to continue.</p>
