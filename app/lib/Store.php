@@ -63,6 +63,7 @@ final class Store
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
+                PDO::ATTR_TIMEOUT            => 2, // fail fast when the DB host is unreachable
             ];
             try {
                 // Managed MySQL: the database already exists, connect directly.
