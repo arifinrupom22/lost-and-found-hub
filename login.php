@@ -100,7 +100,7 @@ render_header([
     <p>Log in with your campus admin account to review ownership claims.</p>
     <?php elseif ($clerkEnabled): ?>
     <h1><?= $mode === 'signup' ? 'Create your student account.' : 'Welcome back.' ?></h1>
-    <p><?= $mode === 'signup' ? 'Use your Student ID as your username. You can change your personal info from Settings after login.' : 'Log in securely with Clerk. Your Student ID is your username.' ?></p>
+    <p><?= $mode === 'signup' ? 'Use your Student ID as your username. You can change your personal info from Settings after login.' : 'Use your Student ID as your username. You can change your personal info from Settings after login.' ?></p>
     <?php else: ?>
     <h1><?= $mode === 'signup' ? 'Create your account.' : 'Welcome back.' ?></h1>
     <p><?= $mode === 'signup' ? 'One account lets you report items, claim belongings and keep track of what you have found.' : 'Log in to report items, submit claims and manage your listings.' ?></p>

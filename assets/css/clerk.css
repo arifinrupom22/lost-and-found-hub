@@ -27,6 +27,23 @@
   background: transparent;
   box-shadow: none;
   border: 0;
+  padding: 0;
+}
+
+/* Remove the inner Clerk box so the form sits directly in the Hub card */
+.auth-card-clerk .cl-cardBox,
+.settings-profile-card #clerk-profile .cl-cardBox {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+/* Hide the "Secured by Clerk" badge and development mode notice */
+.auth-card-clerk .cl-footerItem,
+.settings-profile-card #clerk-profile .cl-footerItem {
+  display: none;
 }
 
 .clerk-loading {

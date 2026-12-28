@@ -51,6 +51,10 @@
   };
 
   const appearance = {
+    options: {
+      elevation: 'flush',
+      unsafe_disableDevelopmentModeWarnings: true
+    },
     variables: {
       colorPrimary: '#0e7c86',
       colorBackground: '#ffffff',
@@ -65,7 +69,10 @@
     },
     elements: {
       rootBox: { width: '100%' },
+      cardBox: { width: '100%', maxWidth: '100%', border: 0, borderWidth: 0, boxShadow: 'none', borderRadius: 0, background: 'transparent', overflow: 'visible', padding: 0 },
       card: { background: 'transparent', boxShadow: 'none', border: 0, width: '100%', maxWidth: '100%', padding: 0 },
+      footer: { background: 'transparent' },
+      footerItem: { display: 'none' },
       headerTitle: { color: '#0f1b2d', fontFamily: 'Manrope, sans-serif' },
       headerSubtitle: { color: '#4b5f78' },
       formFieldLabel: { color: '#24364d' },
