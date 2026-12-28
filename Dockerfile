@@ -5,7 +5,7 @@ FROM php:8.3-apache
 
 # PHP extensions + Apache modules
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libcurl4-openssl-dev libonig-dev \
+    && apt-get install -y --no-install-recommends unzip libcurl4-openssl-dev libonig-dev \
     && docker-php-ext-install pdo_mysql curl mbstring \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
