@@ -748,28 +748,16 @@ SQL;
         $existing = $this->findUserByClerkId($clerkId);
 
         if ($existing === null) {
-            $byEmail = $this->findUserByEmail($email);
-            if ($byEmail !== null) {
-                $linked = (string) ($byEmail['clerk_user_id'] ?? '');
-                if ($linked !== '' && $linked !== $clerkId) {
-                    throw new RuntimeException('This email address is already linked to another Clerk account.');
-                }
-                $existing = $byEmail;
-            }
+            $existing = $this->findUserByEmail($email);
         }
 
         if ($existing === null && $studentId !== '') {
-            $byStudent = $this->findUserByNormalizedStudentId($studentId);
-            if ($byStudent !== null) {
-                $linked = (string) ($byStudent['clerk_user_id'] ?? '');
-                if ($linked !== '' && $linked !== $clerkId) {
-                    throw new RuntimeException('This Student ID is already linked to another account.');
-                }
-                // Not linked to Clerk yet (for example a seeded demo account):
-                // the verified Clerk sign-up becomes the owner of this Student ID.
-                $existing = $byStudent;
-            }
+            $existing = $this->findUserByNormalizedStudentId($studentId);
         }
+
+        // Clerk guarantees unique emails and usernames. If a row points at an
+        // older Clerk ID (for example after the Clerk account was deleted and
+        // made again), the verified Clerk account takes over the row.
 
         if ($existing !== null) {
             $emailOwner = $this->findUserByEmail($email);
