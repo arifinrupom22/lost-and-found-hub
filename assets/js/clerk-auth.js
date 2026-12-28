@@ -33,9 +33,10 @@
         title__update: 'Update Student ID'
       }
     },
+    formFieldLabel__username: 'Student ID',
     unstable__errors: {
       form_username_invalid_length: 'Your Student ID must be between {{min_length}} and {{max_length}} characters long.',
-      form_username_invalid_character: 'Your Student ID contains characters that are not allowed.',
+      form_username_invalid_character: 'Your Student ID can only use letters and numbers. Do not add spaces.',
       form_username_needs_non_number_char: 'Your Student ID must contain at least one letter.'
     }
   };
@@ -220,9 +221,33 @@
     try {
       clerk.mountUserProfile(profileMount, { appearance: appearance });
       mountedProfile = true;
+      stripSpacesFromUsername();
     } catch (error) {
       showMountError('Your profile settings could not be loaded. Refresh the page and try again.');
     }
+  }
+
+  // Clerk usernames cannot contain spaces. The Hub shows Student IDs as
+  // "CS 2405006", so remove spaces while the student types in Settings.
+  function stripSpacesFromUsername() {
+    if (!profileMount) {
+      return;
+    }
+
+    const nativeValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+
+    profileMount.addEventListener('input', (event) => {
+      const field = event.target;
+      if (!(field instanceof window.HTMLInputElement) || field.name !== 'username') {
+        return;
+      }
+      const cleaned = field.value.replace(/\s+/g, '');
+      if (cleaned === field.value) {
+        return;
+      }
+      nativeValue.set.call(field, cleaned);
+      field.dispatchEvent(new window.Event('input', { bubbles: true }));
+    }, true);
   }
 
   function profileKey(user) {
