@@ -881,24 +881,24 @@ body { animation: pageIn .55s var(--ease-out) both; }
 }
 
 /* ---------- Intro: centred logo video, then curtain reveal ---------- */
-.intro { position: fixed; inset: 0; z-index: 400; overflow: hidden; background: #040b18; display: grid; place-items: center; cursor: pointer; transition: background .35s ease; }
+.intro { position: fixed; inset: 0; z-index: 400; overflow: hidden; background: #ffffff; display: grid; place-items: center; cursor: pointer; transition: background .35s ease; }
 .intro.is-opening { background: transparent; }
 .intro-stage { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .4s ease, scale .6s var(--ease-out); }
 .intro.is-revealing .intro-stage { opacity: 0; scale: 1.08; pointer-events: none; }
-.intro-halo { position: absolute; width: min(80vmin, 640px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(64, 206, 214, .32), rgba(36, 130, 204, .16) 46%, transparent 68%); filter: blur(18px); animation: haloPulse 2.6s ease-in-out infinite; pointer-events: none; }
-.intro-video { position: relative; width: min(72vmin, 520px); max-width: 84vw; height: auto; aspect-ratio: 416 / 422; object-fit: contain; border-radius: 18px; filter: drop-shadow(0 24px 55px rgba(2, 10, 24, .65)); animation: introVideoIn .8s var(--ease-out) both; }
-.intro-bar { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); width: min(220px, 46vw); height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; transition: opacity .25s; }
-.intro-bar span { display: block; height: 100%; width: 100%; border-radius: 4px; background: linear-gradient(90deg, #7ff0e4, #ffc466); transform-origin: 0 50%; animation: introBar 4.3s linear both; }
+.intro-halo { position: absolute; width: min(80vmin, 640px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(245, 166, 35, .26), rgba(47, 88, 214, .14) 46%, transparent 68%); filter: blur(18px); animation: haloPulse 2.6s ease-in-out infinite; pointer-events: none; }
+.intro-video { position: relative; width: min(72vmin, 520px); max-width: 84vw; height: auto; aspect-ratio: 416 / 422; object-fit: contain; border-radius: 18px; filter: drop-shadow(0 20px 40px rgba(31, 60, 140, .18)); animation: introVideoIn .8s var(--ease-out) both; }
+.intro-bar { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); width: min(220px, 46vw); height: 4px; border-radius: 4px; background: rgba(28, 48, 96, .12); overflow: hidden; transition: opacity .25s; }
+.intro-bar span { display: block; height: 100%; width: 100%; border-radius: 4px; background: linear-gradient(90deg, #f5a623, #2f58d6); transform-origin: 0 50%; animation: introBar 4.3s linear both; }
 .intro.is-revealing .intro-bar { opacity: 0; }
-.intro-skip { position: absolute; right: 22px; bottom: 20px; padding: 9px 15px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .24); background: rgba(10, 24, 46, .55); color: #dbe9f7; font: 600 12px/1 var(--display); letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s, border-color .2s, opacity .25s; }
-.intro-skip:hover { background: rgba(20, 52, 86, .82); border-color: rgba(127, 240, 228, .5); }
+.intro-skip { position: absolute; right: 22px; bottom: 20px; padding: 9px 15px; border-radius: 999px; border: 1px solid rgba(28, 48, 96, .18); background: rgba(255, 255, 255, .72); color: #24365c; font: 600 12px/1 var(--display); letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(8px); transition: background .2s, border-color .2s, opacity .25s; }
+.intro-skip:hover { background: #ffffff; border-color: rgba(47, 88, 214, .45); }
 .intro.is-revealing .intro-skip { opacity: 0; pointer-events: none; }
 
 .intro-reveal { position: absolute; inset: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; }
 .intro.is-revealing .intro-reveal { opacity: 1; visibility: visible; }
 .intro.is-leaving .intro-reveal { opacity: 0; transition: opacity .35s ease; }
 .reveal-flaps { position: absolute; inset: 0; z-index: 1; }
-.reveal-flaps i { position: absolute; inset: 0; display: block; background: radial-gradient(circle at 50% 50%, #0b2739 0%, #05152a 44%, #020812 100%); transform-origin: 50% 50%; will-change: transform, opacity; }
+.reveal-flaps i { position: absolute; inset: 0; display: block; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f7fd 46%, #e7eefb 100%); transform-origin: 50% 50%; will-change: transform, opacity; }
 .reveal-flaps i:nth-child(1) { --i: 0; }
 .reveal-flaps i:nth-child(2) { --i: 1; }
 .reveal-flaps i:nth-child(3) { --i: 2; }
@@ -906,7 +906,7 @@ body { animation: pageIn .55s var(--ease-out) both; }
 .reveal-flaps i:nth-child(5) { --i: 4; }
 .intro.is-revealing .reveal-flaps i { animation: flapOpen .95s cubic-bezier(.7, 0, .2, 1) both; animation-delay: calc(1.65s + var(--i, 0) * .05s); }
 .reveal-wires { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.reveal-wires line { stroke: #93f5ec; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1450; stroke-dashoffset: 1450; opacity: 0; filter: drop-shadow(0 0 6px rgba(63, 230, 216, .95)); }
+.reveal-wires line { stroke: #3a63d8; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1450; stroke-dashoffset: 1450; opacity: 0; filter: drop-shadow(0 0 5px rgba(47, 88, 214, .45)); }
 .intro.is-revealing .reveal-wires line { animation: wireDraw 2.3s var(--ease-out) both; }
 .intro.is-revealing .reveal-wires line:nth-child(1) { animation-delay: .42s; }
 .intro.is-revealing .reveal-wires line:nth-child(2) { animation-delay: .5s; }
@@ -914,10 +914,10 @@ body { animation: pageIn .55s var(--ease-out) both; }
 .intro.is-revealing .reveal-wires line:nth-child(4) { animation-delay: .66s; }
 .intro.is-revealing .reveal-wires line:nth-child(5) { animation-delay: .74s; }
 .reveal-logo { position: absolute; left: 50%; top: 50%; z-index: 3; width: min(34vmin, 300px); aspect-ratio: 1; translate: -50% -50%; }
-.reveal-logo img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 26px rgba(63, 230, 216, .42)) drop-shadow(0 18px 40px rgba(2, 8, 20, .55)); }
+.reveal-logo img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 24px rgba(245, 166, 35, .35)) drop-shadow(0 16px 34px rgba(31, 60, 140, .22)); }
 .intro.is-revealing .reveal-logo { animation: revealLogo 2.55s cubic-bezier(.22, .8, .28, 1) both .05s; }
 .reveal-nodes { position: absolute; inset: 0; display: block; pointer-events: none; }
-.reveal-nodes i { position: absolute; left: var(--x); top: var(--y); width: 15%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #e6fdff 0%, #67e8f6 32%, rgba(52, 150, 255, .78) 60%, transparent 74%); box-shadow: 0 0 14px 4px rgba(80, 226, 250, .75); opacity: 0; }
+.reveal-nodes i { position: absolute; left: var(--x); top: var(--y); width: 15%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fff7e6 0%, #ffb648 34%, rgba(245, 150, 28, .82) 60%, transparent 74%); box-shadow: 0 0 14px 4px rgba(245, 166, 35, .55); opacity: 0; }
 .reveal-nodes i:nth-child(1) { --x: 50%; --y: 15.7%; }
 .reveal-nodes i:nth-child(2) { --x: 11.5%; --y: 43.6%; }
 .reveal-nodes i:nth-child(3) { --x: 88.3%; --y: 43.6%; }
@@ -929,7 +929,7 @@ body { animation: pageIn .55s var(--ease-out) both; }
 .intro.is-revealing .reveal-nodes i:nth-child(3) { animation-delay: .62s; }
 .intro.is-revealing .reveal-nodes i:nth-child(4) { animation-delay: .72s; }
 .intro.is-revealing .reveal-nodes i:nth-child(5) { animation-delay: .82s; }
-.reveal-flare { position: absolute; inset: -20%; z-index: 4; opacity: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(127, 240, 228, .4), rgba(58, 180, 214, .16) 32%, transparent 60%); }
+.reveal-flare { position: absolute; inset: -20%; z-index: 4; opacity: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255, 196, 102, .42), rgba(245, 166, 35, .16) 32%, transparent 60%); }
 .intro.is-revealing .reveal-flare { animation: revealFlare 1.2s ease-out 1.85s both; }
 .intro.is-leaving { opacity: 0; transition: opacity .35s ease; }
 body.intro-open { overflow: hidden; }
