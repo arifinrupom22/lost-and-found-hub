@@ -205,7 +205,7 @@
     const root = scope || document;
     REVEAL_SELECTORS.forEach((selector) => {
       $$(selector, root).forEach((el, i) => {
-        if (el.closest('.lost-popup, .toast')) return;
+        if (el.closest('.toast')) return;
         revealElement(el, i);
       });
     });
@@ -431,96 +431,200 @@
       if (count) count.textContent = String(LFH.getStats().total);
     }
 
-    initLostPopup();
+    initMapLost();
   }
 
-  /* Just-reported-lost popup (first visit per browser session) */
-  function initLostPopup() {
-    const popup = $('#lost-popup');
-    if (!popup) return;
+  /* ------------------------------------------------------------------ */
+  /* Intro video (home page, once per browser session)                   */
+  /* ------------------------------------------------------------------ */
+
+  function initIntro() {
+    const intro = $('#intro');
+    if (!intro) return;
     let seen = false;
-    try { seen = sessionStorage.getItem(LFH.POPUP_KEY) === '1'; } catch (e) {}
-    const slidesData = LFH.getItems().filter((i) => i.type === 'lost' && i.state === 'open').slice(0, 5);
-    if (seen || !slidesData.length) { popup.remove(); return; }
+    try { seen = sessionStorage.getItem('lfh_intro_seen') === '1'; } catch (e) {}
+    if (seen || reduceMotion) {
+      intro.remove();
+      document.body.classList.remove('intro-open');
+      return;
+    }
+    document.body.classList.add('intro-open');
+    const startedAt = Date.now();
+    const video = $('#intro-video', intro);
+    const source = video ? video.querySelector('source') : null;
+    let started = false;
+    let readyTimer = null;
+    let leaveTimer = null;
 
-    const track = $('.lost-popup-track', popup);
-    const dotsWrap = $('.lost-popup-dots', popup);
-    const counter = $('.lost-popup-count b', popup);
-    const prevBtn = $('.lost-popup-prev', popup);
-    const nextBtn = $('.lost-popup-next', popup);
+    function skip() {
+      window.clearTimeout(readyTimer);
+      window.clearTimeout(leaveTimer);
+      intro.remove();
+      document.body.classList.remove('intro-open');
+    }
+    function finish() {
+      if (intro.dataset.leaving === '1') return;
+      intro.dataset.leaving = '1';
+      window.clearTimeout(readyTimer);
+      window.clearTimeout(leaveTimer);
+      try { sessionStorage.setItem('lfh_intro_seen', '1'); } catch (e) {}
+      document.body.classList.remove('intro-open');
+      intro.classList.add('is-leaving');
+      window.setTimeout(() => { if (intro.parentNode) intro.remove(); }, 1050);
+    }
+    function start() {
+      if (started) return;
+      started = true;
+      window.clearTimeout(readyTimer);
+      leaveTimer = window.setTimeout(finish, 4000);
+    }
 
-    track.innerHTML = slidesData.map((item, i) => ''
-      + '<figure class="lost-popup-slide' + (i === 0 ? ' is-active' : '') + '" data-slide="' + i + '">'
-      + '<div class="lost-popup-media">' + itemVisual(item) + '<span class="item-status status-lost">LOST</span></div>'
-      + '<figcaption><strong>' + LFH.esc(item.title) + '</strong>'
-      + '<span>⌖ ' + LFH.esc(item.location) + ' · ◷ ' + LFH.timeAgo(item.createdAt) + '</span>'
-      + '<a class="btn btn-primary btn-sm" href="' + itemUrl(item) + '">View details <span class="arr">↗</span></a>'
-      + '</figcaption></figure>').join('');
+    intro.addEventListener('click', finish);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') finish(); });
 
-    if (slidesData.length > 1 && dotsWrap) {
-      dotsWrap.innerHTML = slidesData.map((_, i) => '<button type="button" class="lost-popup-dot' + (i === 0 ? ' is-active' : '') + '" data-dot="' + i + '" aria-label="Show item ' + (i + 1) + '"></button>').join('');
-    } else {
+    if (!video) { leaveTimer = window.setTimeout(finish, 4000); return; }
+    video.addEventListener('playing', start, { once: true });
+    /* If the video file is missing or cannot play, keep the splash for 4s then reveal. */
+    function fallback() {
+      if (started) return;
+      started = true;
+      window.clearTimeout(readyTimer);
+      const remaining = Math.max(600, 4000 - (Date.now() - startedAt));
+      leaveTimer = window.setTimeout(finish, remaining);
+    }
+    video.addEventListener('error', fallback, { once: true });
+    if (source) source.addEventListener('error', fallback, { once: true });
+    readyTimer = window.setTimeout(() => { if (!started) fallback(); }, 1200);
+    try {
+      const play = video.play();
+      if (play && typeof play.catch === 'function') play.catch(() => fallback());
+    } catch (e) { fallback(); }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Home hero: lost items pop up on the map, then swipe                 */
+  /* ------------------------------------------------------------------ */
+
+  function initMapLost() {
+    const mapCard = $('#map-card');
+    if (!mapCard) return;
+    const viewport = $('.map-viewport', mapCard);
+    if (!viewport) return;
+    const items = LFH.getItems().filter((i) => i.type === 'lost' && i.state === 'open').slice(0, 6);
+    if (!items.length) return;
+
+    const layer = document.createElement('div');
+    layer.className = 'map-lost';
+    layer.innerHTML = ''
+      + '<button class="map-lost-nav map-lost-prev" type="button" aria-label="Previous lost item">‹</button>'
+      + '<div class="map-lost-stage">'
+      + items.map((item) => '<a class="map-lost-card is-hidden" href="' + itemUrl(item) + '" aria-label="' + LFH.esc(item.title) + '">'
+        + '<div class="map-lost-media">' + itemVisual(item) + '<span class="map-lost-badge"><i></i>LOST</span></div>'
+        + '<div class="map-lost-body"><strong>' + LFH.esc(item.title) + '</strong><span>⌖ ' + LFH.esc(item.location) + '</span></div>'
+        + '</a>').join('')
+      + '</div>'
+      + '<button class="map-lost-nav map-lost-next" type="button" aria-label="Next lost item">›</button>'
+      + '<div class="map-lost-dots">'
+      + items.map((item, i) => '<button class="map-lost-dot" type="button" data-lost-dot="' + i + '" aria-label="Show ' + LFH.esc(item.title) + '"></button>').join('')
+      + '</div>';
+    viewport.appendChild(layer);
+
+    const blips = document.createElement('div');
+    blips.className = 'lost-blips';
+    blips.setAttribute('aria-hidden', 'true');
+    blips.innerHTML = '<span style="--x:20%;--y:54%;--dl:.05s"></span><span style="--x:48%;--y:38%;--dl:.45s"></span><span style="--x:78%;--y:28%;--dl:.85s"></span>';
+    viewport.appendChild(blips);
+
+    const cards = $$('.map-lost-card', layer);
+    const dots = $$('.map-lost-dot', layer);
+    const prevBtn = $('.map-lost-prev', layer);
+    const nextBtn = $('.map-lost-next', layer);
+    const dotsWrap = $('.map-lost-dots', layer);
+    const n = items.length;
+    if (n < 2) {
       if (prevBtn) prevBtn.hidden = true;
       if (nextBtn) nextBtn.hidden = true;
-      const footer = $('.lost-popup-footer', popup);
-      if (footer) footer.hidden = true;
+      if (dotsWrap) dotsWrap.hidden = true;
     }
 
-    const slides = $$('.lost-popup-slide', popup);
-    const dots = $$('.lost-popup-dot', popup);
-    const title = $('#lost-popup-title', popup);
-    if (title) title.textContent = slidesData.length === 1 ? 'Something just got lost' : slidesData.length + ' items just got lost';
-    const totalEl = $('.lost-popup-total', popup);
-    if (totalEl) totalEl.textContent = String(slidesData.length);
+    let current = -1;
+    let timer = null;
+    let paused = false;
 
-    let current = 0;
-    let autoTimer = null;
-    let isOpen = false;
-
-    function showSlide(index) {
-      current = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    function paint() {
+      cards.forEach((card, i) => {
+        card.classList.remove('is-center', 'is-left', 'is-right', 'is-hidden');
+        if (current < 0) { card.classList.add('is-hidden'); return; }
+        const pos = (i - current + n) % n;
+        if (pos === 0) card.classList.add('is-center');
+        else if (n > 1 && pos === 1) card.classList.add('is-right');
+        else if (n > 2 && pos === n - 1) card.classList.add('is-left');
+        else card.classList.add('is-hidden');
+      });
       dots.forEach((dot, i) => dot.classList.toggle('is-active', i === current));
-      if (counter) counter.textContent = String(current + 1);
-    }
-    function stopAuto() { window.clearInterval(autoTimer); }
-    function startAuto() {
-      stopAuto();
-      if (slides.length > 1 && !reduceMotion) autoTimer = window.setInterval(() => showSlide(current + 1), 4500);
-    }
-    function openPopup() {
-      isOpen = true;
-      popup.classList.add('is-open');
-      popup.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('modal-open');
-      const card = $('.lost-popup-card', popup);
-      if (card) card.focus({ preventScroll: true });
-      startAuto();
-      try { sessionStorage.setItem(LFH.POPUP_KEY, '1'); } catch (e) {}
-    }
-    function closePopup() {
-      isOpen = false;
-      stopAuto();
-      if (popup.contains(document.activeElement)) document.activeElement.blur();
-      popup.classList.remove('is-open');
-      popup.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('modal-open');
+      mapCard.classList.toggle('is-lost', current >= 0);
     }
 
-    $$('[data-popup-close]', popup).forEach((el) => el.addEventListener('click', closePopup));
-    if (prevBtn) prevBtn.addEventListener('click', () => { showSlide(current - 1); startAuto(); });
-    if (nextBtn) nextBtn.addEventListener('click', () => { showSlide(current + 1); startAuto(); });
-    dots.forEach((dot) => dot.addEventListener('click', () => { showSlide(Number(dot.dataset.dot)); startAuto(); }));
-    popup.addEventListener('mouseenter', stopAuto);
-    popup.addEventListener('mouseleave', () => { if (isOpen) startAuto(); });
-    document.addEventListener('keydown', (event) => {
-      if (!isOpen) return;
-      if (event.key === 'Escape') closePopup();
-      if (event.key === 'ArrowLeft') { showSlide(current - 1); startAuto(); }
-      if (event.key === 'ArrowRight') { showSlide(current + 1); startAuto(); }
+    function schedule(ms) {
+      window.clearTimeout(timer);
+      if (paused) return;
+      timer = window.setTimeout(tick, ms);
+    }
+
+    function tick() {
+      if (paused) return;
+      if (current < 0) current = 0;
+      else if (current >= n - 1) current = -1;
+      else current += 1;
+      paint();
+      schedule(current < 0 ? 3200 : 2700);
+    }
+
+    function goto(index) {
+      current = ((index % n) + n) % n;
+      paint();
+      schedule(2700);
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', (event) => { event.preventDefault(); goto((current < 0 ? 0 : current) - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', (event) => { event.preventDefault(); goto((current < 0 ? 0 : current) + 1); });
+    dots.forEach((dot) => dot.addEventListener('click', () => goto(Number(dot.dataset.lostDot))));
+
+    /* Swipe left / right */
+    let startX = null;
+    layer.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('.map-lost-nav, .map-lost-dot')) return;
+      startX = event.clientX;
+    });
+    layer.addEventListener('pointerup', (event) => {
+      if (startX === null) return;
+      const dx = event.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) < 36) return;
+      if (current < 0) { goto(dx < 0 ? 0 : n - 1); return; }
+      goto(dx < 0 ? current + 1 : current - 1);
+    });
+    layer.addEventListener('pointercancel', () => { startX = null; });
+
+    /* Pause auto-play while the map is hovered or focused */
+    if (finePointer) {
+      mapCard.addEventListener('pointerenter', () => { paused = true; window.clearTimeout(timer); });
+      mapCard.addEventListener('pointerleave', () => { paused = false; schedule(1600); });
+    }
+    mapCard.addEventListener('focusin', () => { paused = true; window.clearTimeout(timer); });
+    mapCard.addEventListener('focusout', () => { paused = false; schedule(1600); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { window.clearTimeout(timer); paused = true; }
+      else { paused = false; schedule(1200); }
     });
 
-    window.setTimeout(openPopup, 650);
+    paint();
+    if (reduceMotion) {
+      current = 0;
+      paint();
+      return;
+    }
+    schedule(2400);
   }
 
   /* ------------------------------------------------------------------ */
@@ -1259,7 +1363,7 @@
     initShell();
     const page = document.body.dataset.page || '';
     switch (page) {
-      case 'home': initHome(); break;
+      case 'home': initIntro(); initHome(); break;
       case 'browse': initBrowse(); break;
       case 'item': initItem(); break;
       case 'report': initReport(); break;

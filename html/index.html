@@ -10,9 +10,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <link rel="stylesheet" href="assets/css/style.css?v=7">
 </head>
-<body data-page="home">
+<body data-page="home" class="intro-open">
+  <div class="intro" id="intro" aria-label="Lost & Found Hub intro video">
+    <video class="intro-video" id="intro-video" muted playsinline preload="auto" poster="assets/img/logo.png">
+      <source src="assets/img/Logo.mp4" type="video/mp4">
+    </video>
+    <div class="intro-veil"></div>
+    <div class="intro-brand">
+      <span class="intro-mark"><img src="assets/img/logo.png" alt=""></span>
+      <span class="intro-name">Lost &amp; Found <b>Hub</b></span>
+    </div>
+    <div class="intro-bar"><span></span></div>
+  </div>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header" id="top">
@@ -63,7 +74,7 @@
             <span><strong>Somewhere on campus</strong><small>A little closer to found</small></span>
           </div>
 
-          <div class="map-card">
+          <div class="map-card" id="map-card">
             <div class="map-top"><span class="map-label">CAMPUS MAP</span><span class="map-live"><i></i> COMMUNITY CONNECTED</span></div>
             <div class="map-viewport">
               <svg viewBox="0 0 440 260" role="img" aria-label="Stylized night campus map with glowing routes and location pins">
@@ -293,28 +304,6 @@
     </section>
   </main>
 
-  <!-- Lost popup -->
-  <div class="lost-popup" id="lost-popup" aria-hidden="true">
-    <div class="lost-popup-backdrop" data-popup-close></div>
-    <div class="lost-popup-card" role="dialog" aria-modal="true" aria-labelledby="lost-popup-title" tabindex="-1">
-      <button class="lost-popup-close" type="button" data-popup-close aria-label="Close popup">×</button>
-      <div class="lost-popup-head">
-        <span class="kicker">Just reported lost</span>
-        <h2 id="lost-popup-title">Something just got lost</h2>
-        <p>If you recognise any of these, open the listing and help it find its way back.</p>
-      </div>
-      <div class="lost-popup-stage">
-        <button class="lost-popup-nav lost-popup-prev" type="button" aria-label="Previous item">‹</button>
-        <button class="lost-popup-nav lost-popup-next" type="button" aria-label="Next item">›</button>
-        <div class="lost-popup-track"></div>
-      </div>
-      <div class="lost-popup-footer">
-        <div class="lost-popup-dots"></div>
-        <span class="lost-popup-count"><b>1</b> / <span class="lost-popup-total">1</span></span>
-      </div>
-    </div>
-  </div>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-main">
@@ -359,7 +348,7 @@
     <button class="toast-close" type="button" aria-label="Dismiss notification">×</button>
   </div>
 
-  <script src="assets/js/data.js?v=4"></script>
-  <script src="assets/js/app.js?v=4"></script>
+  <script src="assets/js/data.js?v=7"></script>
+  <script src="assets/js/app.js?v=7"></script>
 </body>
 </html>

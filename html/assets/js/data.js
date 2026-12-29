@@ -9,7 +9,6 @@ window.LFH = (() => {
 
   const STORE_KEY = 'lfh_static_v2';
   const SESSION_KEY = 'lfh_static_session';
-  const POPUP_KEY = 'lfh_static_popup_seen';
 
   const CATEGORIES = [
     { name: 'Electronics',        hint: 'Phones, earbuds, chargers',       icon: 'electronics', tone: 'blue',   svg: '<rect x="7" y="4" width="18" height="24" rx="4"/><path d="M12 8h8M14 24h4"/>' },
@@ -327,6 +326,6 @@ window.LFH = (() => {
     currentUser, login, signup, logout, updateProfile, changePassword, userById,
     getItems, getItem, listItems, createItem, updateItemState, deleteItem,
     getClaims, claimsForItem, claimsByUser, userClaimForItem, createClaim, setClaimStatus,
-    getStats, STORE_KEY, SESSION_KEY, POPUP_KEY,
+    getStats, STORE_KEY, SESSION_KEY,
   };
 })();
