@@ -10,19 +10,35 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
 </head>
 <body data-page="home" class="intro-open">
-  <div class="intro" id="intro" aria-label="Lost & Found Hub intro video">
-    <video class="intro-video" id="intro-video" muted playsinline preload="auto" poster="assets/img/logo.png">
-      <source src="assets/img/Logo.mp4" type="video/mp4">
-    </video>
-    <div class="intro-veil"></div>
-    <div class="intro-brand">
-      <span class="intro-mark"><img src="assets/img/logo.png" alt=""></span>
-      <span class="intro-name">Lost &amp; Found <b>Hub</b></span>
+  <div class="intro" id="intro" aria-label="Lost & Found Hub intro">
+    <div class="intro-stage">
+      <span class="intro-halo" aria-hidden="true"></span>
+      <video class="intro-video" id="intro-video" muted playsinline preload="auto" poster="assets/img/logo.png">
+        <source src="assets/img/logo-intro.webm" type="video/webm">
+        <source src="assets/img/Logo%20Video.mp4" type="video/mp4">
+      </video>
+      <div class="intro-bar"><span></span></div>
+      <button class="intro-skip" id="intro-skip" type="button">Skip intro</button>
     </div>
-    <div class="intro-bar"><span></span></div>
+
+    <div class="intro-reveal" id="intro-reveal" aria-hidden="true">
+      <div class="reveal-flaps" id="reveal-flaps"><i></i><i></i><i></i><i></i><i></i></div>
+      <svg class="reveal-wires" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <line x1="500" y1="500" x2="500" y2="-900"/>
+        <line x1="500" y1="500" x2="1881" y2="269"/>
+        <line x1="500" y1="500" x2="1229" y2="1695"/>
+        <line x1="500" y1="500" x2="-232" y2="1694"/>
+        <line x1="500" y1="500" x2="-881" y2="270"/>
+      </svg>
+      <div class="reveal-logo">
+        <img src="assets/img/logo.png" alt="">
+        <span class="reveal-nodes"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="reveal-flare"></div>
+    </div>
   </div>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -348,7 +364,7 @@
     <button class="toast-close" type="button" aria-label="Dismiss notification">×</button>
   </div>
 
-  <script src="assets/js/data.js?v=8"></script>
-  <script src="assets/js/app.js?v=8"></script>
+  <script src="assets/js/data.js?v=9"></script>
+  <script src="assets/js/app.js?v=9"></script>
 </body>
 </html>

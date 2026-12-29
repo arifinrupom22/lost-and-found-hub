@@ -435,7 +435,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Intro video (home page, once per browser session)                   */
+  /* Intro: centred logo video, then a curtain reveal into the home page  */
   /* ------------------------------------------------------------------ */
 
   function initIntro() {
@@ -444,57 +444,116 @@
     let seen = false;
     try { seen = sessionStorage.getItem('lfh_intro_seen') === '1'; } catch (e) {}
     if (seen || reduceMotion) {
-      intro.remove();
+      if (intro.parentNode) intro.remove();
       document.body.classList.remove('intro-open');
       return;
     }
-    document.body.classList.add('intro-open');
-    const startedAt = Date.now();
-    const video = $('#intro-video', intro);
-    const source = video ? video.querySelector('source') : null;
-    let started = false;
-    let readyTimer = null;
-    let leaveTimer = null;
 
-    function skip() {
-      window.clearTimeout(readyTimer);
-      window.clearTimeout(leaveTimer);
-      intro.remove();
-      document.body.classList.remove('intro-open');
+    const body = document.body;
+    body.classList.add('intro-open');
+    const video = $('#intro-video', intro);
+    const flaps = $$('.reveal-flaps i', intro);
+    const TAU = Math.PI * 2;
+    const VIDEO_MS = 4300;   /* how long the logo video runs first */
+    const FLAP_AT = 1650;    /* curtain starts to pull toward the nodes */
+    const SETTLE_MS = 2350;  /* site is visible: items slide in */
+    const TOTAL_MS = 3000;   /* reveal finished */
+    const timers = [];
+    let fallbackTimer = 0;
+    let phase = 'video';
+    const after = (ms, fn) => timers.push(window.setTimeout(fn, ms));
+    const clearTimers = () => { timers.splice(0).forEach((id) => window.clearTimeout(id)); };
+
+    /* Five dark wedges from the centre tile the viewport exactly; each one
+       pulls outward toward a pentagon node to uncover the site underneath. */
+    const WEDGE_ANGLES = [54, 126, 198, 270, 342].map((deg) => (deg * Math.PI) / 180);
+    function paintFlaps() {
+      if (!flaps.length) return;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const cx = W / 2;
+      const cy = H / 2;
+      const corners = [
+        { a: Math.atan2(-H / 2, W / 2), x: W, y: 0 },
+        { a: Math.atan2(H / 2, W / 2), x: W, y: H },
+        { a: Math.atan2(H / 2, -W / 2), x: 0, y: H },
+        { a: Math.atan2(-H / 2, -W / 2), x: 0, y: 0 }
+      ].map((c) => ({ x: c.x, y: c.y, a: c.a < 0 ? c.a + TAU : c.a }));
+      function edge(angle) {
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        const tx = Math.abs(dx) > 1e-6 ? W / 2 / Math.abs(dx) : Infinity;
+        const ty = Math.abs(dy) > 1e-6 ? H / 2 / Math.abs(dy) : Infinity;
+        const t = Math.min(tx, ty);
+        return [cx + dx * t, cy + dy * t];
+      }
+      const pct = (pt) => ((pt[0] / W) * 100).toFixed(3) + '% ' + ((pt[1] / H) * 100).toFixed(3) + '%';
+      flaps.forEach((flap, i) => {
+        const a1 = WEDGE_ANGLES[i];
+        const a2 = i === flaps.length - 1 ? WEDGE_ANGLES[0] + TAU : WEDGE_ANGLES[i + 1];
+        const pts = [[cx, cy], edge(a1)];
+        corners.forEach((c) => {
+          let ca = c.a;
+          if (ca <= a1) ca += TAU;
+          if (ca > a1 && ca < a2) pts.push([c.x, c.y]);
+        });
+        pts.push(edge(a2));
+        flap.style.clipPath = 'polygon(' + pts.map(pct).join(', ') + ')';
+        const mid = (a1 + a2) / 2;
+        flap.style.setProperty('--tx', (Math.cos(mid) * W * 0.62).toFixed(1) + 'px');
+        flap.style.setProperty('--ty', (Math.sin(mid) * H * 0.62).toFixed(1) + 'px');
+      });
+    }
+
+    function settle() {
+      body.classList.remove('intro-open');
+      body.classList.add('intro-settled');
     }
     function finish() {
-      if (intro.dataset.leaving === '1') return;
-      intro.dataset.leaving = '1';
-      window.clearTimeout(readyTimer);
-      window.clearTimeout(leaveTimer);
+      if (phase === 'done') return;
+      phase = 'done';
+      clearTimers();
+      window.clearTimeout(fallbackTimer);
       try { sessionStorage.setItem('lfh_intro_seen', '1'); } catch (e) {}
-      document.body.classList.remove('intro-open');
+      if (!body.classList.contains('intro-settled')) settle();
       intro.classList.add('is-leaving');
-      window.setTimeout(() => { if (intro.parentNode) intro.remove(); }, 1050);
+      window.setTimeout(() => { if (intro.parentNode) intro.remove(); }, 420);
     }
-    function start() {
-      if (started) return;
-      started = true;
-      window.clearTimeout(readyTimer);
-      leaveTimer = window.setTimeout(finish, 4000);
+    function reveal() {
+      if (phase !== 'video') return;
+      phase = 'reveal';
+      clearTimers();
+      window.clearTimeout(fallbackTimer);
+      intro.classList.add('is-revealing');
+      after(FLAP_AT, () => intro.classList.add('is-opening'));
+      after(SETTLE_MS, settle);
+      after(TOTAL_MS, finish);
     }
 
+    paintFlaps();
+    window.addEventListener('resize', paintFlaps);
     intro.addEventListener('click', finish);
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') finish(); });
 
-    if (!video) { leaveTimer = window.setTimeout(finish, 4000); return; }
-    video.addEventListener('playing', start, { once: true });
-    /* If the video file is missing or cannot play, keep the splash for 4s then reveal. */
+    if (!video) { after(700, reveal); return; }
+    let videoStarted = false;
+    video.addEventListener('playing', () => {
+      if (videoStarted) return;
+      videoStarted = true;
+      window.clearTimeout(fallbackTimer);
+      after(VIDEO_MS, reveal);
+    }, { once: true });
+    video.addEventListener('ended', reveal, { once: true });
+    let failed = false;
     function fallback() {
-      if (started) return;
-      started = true;
-      window.clearTimeout(readyTimer);
-      const remaining = Math.max(600, 4000 - (Date.now() - startedAt));
-      leaveTimer = window.setTimeout(finish, remaining);
+      if (failed || videoStarted || phase !== 'video') return;
+      failed = true;
+      window.clearTimeout(fallbackTimer);
+      after(1400, reveal);
     }
     video.addEventListener('error', fallback, { once: true });
-    if (source) source.addEventListener('error', fallback, { once: true });
-    readyTimer = window.setTimeout(() => { if (!started) fallback(); }, 1200);
+    $$('source', video).forEach((src) => src.addEventListener('error', fallback, { once: true }));
+    fallbackTimer = window.setTimeout(fallback, 1600);
     try {
       const play = video.play();
       if (play && typeof play.catch === 'function') play.catch(() => fallback());
