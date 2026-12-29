@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071226">
+  <meta name="description" content="Report a lost or found item on the NITER campus board.">
+  <title>Report an item — Lost &amp; Found Hub | NITER Campus</title>
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
+</head>
+<body data-page="report">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Lost and Found Hub home">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/logo.png" alt=""></span>
+        <span class="brand-copy">Lost &amp; Found <span>Hub · NITER</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse items</a>
+        <a href="report.html" aria-current="page">Report an item</a>
+        <a href="how-it-works.html">How it works</a>
+        <div class="nav-actions" data-auth-nav></div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker">Publish a listing</span>
+        <h1>Report an item</h1>
+        <p>Clear details help the right person recognise their belongings.</p>
+      </div>
+    </section>
+
+    <section class="section-pad">
+      <div class="container">
+        <!-- Login gate -->
+        <div class="empty-state" id="report-gate" hidden>
+          <strong>Log in to report an item</strong>
+          <p>Members can publish lost and found listings. It takes less than a minute to sign in with the demo account.</p>
+          <a class="btn btn-primary" id="report-login-link" href="login.html?next=report.html">Log in to continue <span class="arr">↗</span></a>
+          <a class="btn btn-outline" href="signup.html">Create account</a>
+        </div>
+
+        <div class="form-layout" id="report-layout" hidden>
+          <form class="report-form" id="report-form" novalidate>
+            <fieldset class="form-group">
+              <legend>What happened?</legend>
+              <div class="status-toggle">
+                <label class="status-option">
+                  <input type="radio" name="type" value="lost" checked>
+                  <span class="status-option-body"><strong>I lost something</strong><small>Publish a notice asking the campus to help.</small></span>
+                </label>
+                <label class="status-option">
+                  <input type="radio" name="type" value="found">
+                  <span class="status-option-body"><strong>I found something</strong><small>Publish a notice so the owner can claim it.</small></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend>About the item</legend>
+              <div class="form-stack">
+                <div class="field">
+                  <label for="title">Item name <span class="req">*</span></label>
+                  <input class="input" type="text" id="title" name="title" placeholder="e.g. Black wireless earbuds" maxlength="120" required>
+                  <p class="field-error" data-error-for="title" hidden></p>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="category">Category <span class="req">*</span></label>
+                    <select class="select" id="category" name="category" required></select>
+                    <p class="field-error" data-error-for="category" hidden></p>
+                  </div>
+                  <div class="field">
+                    <label for="happenedOn">When did it happen?</label>
+                    <input class="input" type="date" id="happenedOn" name="happenedOn">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="location">Where did it happen? <span class="req">*</span></label>
+                  <input class="input" type="text" id="location" name="location" placeholder="e.g. Second floor of the central library" maxlength="120" required>
+                  <p class="field-hint">A specific landmark makes the difference for anyone searching.</p>
+                  <p class="field-error" data-error-for="location" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="description">Description <span class="req">*</span></label>
+                  <textarea class="textarea" id="description" name="description" rows="4" placeholder="Colour, brand, marks, what was inside… details help the right person recognise it." required></textarea>
+                  <p class="field-error" data-error-for="description" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="photo">Photo</label>
+                  <label class="upload-drop" id="upload-drop" for="photo">
+                    <img id="upload-preview" alt="Selected photo preview" hidden>
+                    <span class="upload-copy">
+                      <strong>Choose a photo</strong>
+                      <small>Optional. JPG, PNG, WEBP or GIF up to 4 MB.</small>
+                    </span>
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp,image/gif">
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-submit">
+              <button class="btn btn-primary btn-lg" type="submit">Publish listing <span class="arr">↗</span></button>
+              <a class="btn btn-quiet" href="browse.html">Cancel</a>
+            </div>
+          </form>
+
+          <aside class="form-aside">
+            <div class="aside-panel">
+              <h2>Tips for a good listing</h2>
+              <ul class="tip-list">
+                <li><span class="tip-index">01</span><div><strong>Be specific</strong><p>“Blue backpack, front zip pocket, small round pin” beats “blue bag”.</p></div></li>
+                <li><span class="tip-index">02</span><div><strong>Name the landmark</strong><p>“Beside the cafeteria terrace stairs” beats “in the cafeteria”.</p></div></li>
+                <li><span class="tip-index">03</span><div><strong>Add a photo</strong><p>A picture is the single fastest way for someone to recognise their item.</p></div></li>
+                <li><span class="tip-index">04</span><div><strong>Keep it current</strong><p>Once you reunite with your item, mark the listing as reunited.</p></div></li>
+              </ul>
+            </div>
+            <div class="aside-note">
+              <strong>Your contact details stay private.</strong>
+              <p>They are never shown on a public listing. Only a verified claimant can reach you.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand-col">
+          <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true"><img src="assets/img/logo.png" alt=""></span>
+            <span class="brand-copy">Lost &amp; Found <span>Hub · NITER</span></span>
+          </a>
+          <p>A campus community for bringing misplaced belongings and their rightful owners back together.</p>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">EXPLORE</span>
+          <a href="index.html">Home</a>
+          <a href="browse.html">Browse items</a>
+          <a href="report.html">Report an item</a>
+          <a href="how-it-works.html">How it works</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">MEMBERS</span>
+          <a href="login.html">Log in</a>
+          <a href="signup.html">Create account</a>
+          <a href="my-items.html">My items</a>
+          <a href="settings.html">Settings</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">CAMPUS</span>
+          <span>NITER — Department of CSE</span>
+          <span>Savar, Dhaka</span>
+          <span>Built for a more connected campus.</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Lost &amp; Found Hub.</span>
+        <span>Made for NITER <i>✳</i></span>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-icon">i</span><span class="toast-message"></span>
+    <button class="toast-close" type="button" aria-label="Dismiss notification">×</button>
+  </div>
+
+  <script src="assets/js/data.js?v=4"></script>
+  <script src="assets/js/app.js?v=4"></script>
+</body>
+</html>

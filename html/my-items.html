@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071226">
+  <meta name="description" content="Your Lost & Found Hub dashboard: listings you reported and the status of your claims.">
+  <title>My items — Lost &amp; Found Hub | NITER Campus</title>
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
+</head>
+<body data-page="my">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Lost and Found Hub home">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/logo.png" alt=""></span>
+        <span class="brand-copy">Lost &amp; Found <span>Hub · NITER</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse items</a>
+        <a href="report.html">Report an item</a>
+        <a href="how-it-works.html">How it works</a>
+        <div class="nav-actions" data-auth-nav></div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker">Your dashboard</span>
+        <h1>My items</h1>
+        <p>Everything you have reported, and where each listing stands.</p>
+      </div>
+    </section>
+
+    <section class="section-pad">
+      <div class="container">
+        <div class="empty-state" id="member-gate" hidden>
+          <strong>You are not logged in</strong>
+          <p>Log in to see your listings and claims.</p>
+          <a class="btn btn-primary" href="login.html?next=my-items.html">Log in <span class="arr">↗</span></a>
+          <a class="btn btn-outline" href="signup.html">Create account</a>
+        </div>
+
+        <div id="member-body" hidden>
+          <div class="dash-head">
+            <div id="dash-profile"></div>
+            <div class="dash-actions">
+              <a class="btn btn-outline" href="settings.html">Settings</a>
+              <a class="btn btn-primary" href="report.html">Report a new item <span class="arr">↗</span></a>
+            </div>
+          </div>
+
+          <div class="stat-strip" id="dash-stats"></div>
+
+          <div class="section-head" style="margin-bottom:22px">
+            <div>
+              <span class="kicker">Your listings</span>
+              <h2>Reported items</h2>
+            </div>
+          </div>
+          <div class="items-grid" id="my-items-grid"></div>
+
+          <div class="section-head" style="margin:52px 0 22px">
+            <div>
+              <span class="kicker">Ownership claims</span>
+              <h2>My claims</h2>
+            </div>
+            <a class="text-link" href="browse.html">Find found items <span>↗</span></a>
+          </div>
+          <div id="my-claims"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand-col">
+          <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true"><img src="assets/img/logo.png" alt=""></span>
+            <span class="brand-copy">Lost &amp; Found <span>Hub · NITER</span></span>
+          </a>
+          <p>A campus community for bringing misplaced belongings and their rightful owners back together.</p>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">EXPLORE</span>
+          <a href="index.html">Home</a>
+          <a href="browse.html">Browse items</a>
+          <a href="report.html">Report an item</a>
+          <a href="how-it-works.html">How it works</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">MEMBERS</span>
+          <a href="login.html">Log in</a>
+          <a href="signup.html">Create account</a>
+          <a href="my-items.html">My items</a>
+          <a href="settings.html">Settings</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">CAMPUS</span>
+          <span>NITER — Department of CSE</span>
+          <span>Savar, Dhaka</span>
+          <span>Built for a more connected campus.</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Lost &amp; Found Hub.</span>
+        <span>Made for NITER <i>✳</i></span>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-icon">i</span><span class="toast-message"></span>
+    <button class="toast-close" type="button" aria-label="Dismiss notification">×</button>
+  </div>
+
+  <script src="assets/js/data.js?v=4"></script>
+  <script src="assets/js/app.js?v=4"></script>
+</body>
+</html>

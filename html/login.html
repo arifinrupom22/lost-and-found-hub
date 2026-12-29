@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071226">
+  <meta name="description" content="Log in to Lost & Found Hub to report items, claim found belongings and manage your listings.">
+  <title>Log in — Lost &amp; Found Hub | NITER Campus</title>
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Lost and Found Hub home">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/img/logo.png" alt=""></span>
+        <span class="brand-copy">Lost &amp; Found <span>Hub · NITER</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse items</a>
+        <a href="report.html">Report an item</a>
+        <a href="how-it-works.html">How it works</a>
+        <div class="nav-actions" data-auth-nav></div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="auth-section">
+      <div class="container auth-layout">
+        <div class="auth-intro">
+          <span class="pill on-dark"><i></i> Member access</span>
+          <h1>Welcome back to the Hub.</h1>
+          <p>Sign in to report items, claim what is yours and follow every listing you posted.</p>
+          <ul class="auth-points">
+            <li><span>↗</span> Publish lost and found listings</li>
+            <li><span>✓</span> Submit an ownership claim on found items</li>
+            <li><span>⌑</span> Keep your contact details private</li>
+          </ul>
+          <span class="auth-orbit" aria-hidden="true"></span>
+          <p class="auth-foot">NITER — Department of CSE · Built for a more connected campus.</p>
+        </div>
+
+        <div class="auth-card">
+          <h2>Log in</h2>
+          <p>Use your campus account to continue.</p>
+          <div class="auth-tabs">
+            <a href="login.html" class="is-active">Log in</a>
+            <a href="signup.html">Sign up</a>
+          </div>
+
+          <div class="alert alert-error" id="login-alert" role="alert" hidden></div>
+
+          <form class="auth-form" id="login-form" novalidate>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input class="input" type="email" id="email" name="email" placeholder="you@niter.edu.bd" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input class="input" type="password" id="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+            </div>
+            <div class="auth-form-row">
+              <label class="checkbox"><input type="checkbox" checked> Remember me</label>
+              <a href="login.html?reset=1">Forgot password?</a>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit">Log in <span class="arr">↗</span></button>
+          </form>
+
+          <div class="demo-box">
+            <strong>Demo accounts</strong> — this static version stores data in your browser.<br>
+            Student: <code>arifin@niter.edu.bd</code> / <code>student123</code>
+            <button class="btn btn-outline btn-sm" type="button" data-demo-fill="arifin@niter.edu.bd" data-demo-pass="student123" style="margin-left:6px">Use student</button><br>
+            Admin: <code>admin@niter.edu.bd</code> / <code>admin123</code>
+            <button class="btn btn-outline btn-sm" type="button" data-demo-fill="admin@niter.edu.bd" data-demo-pass="admin123" style="margin-left:6px">Use admin</button>
+          </div>
+
+          <p class="auth-switch">New here? <a href="signup.html">Create an account</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand-col">
+          <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true"><img src="assets/img/logo.png" alt=""></span>
+            <span class="brand-copy">Lost &amp; Found <span>Hub · NITER</span></span>
+          </a>
+          <p>A campus community for bringing misplaced belongings and their rightful owners back together.</p>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">EXPLORE</span>
+          <a href="index.html">Home</a>
+          <a href="browse.html">Browse items</a>
+          <a href="report.html">Report an item</a>
+          <a href="how-it-works.html">How it works</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">MEMBERS</span>
+          <a href="login.html">Log in</a>
+          <a href="signup.html">Create account</a>
+          <a href="my-items.html">My items</a>
+          <a href="settings.html">Settings</a>
+        </div>
+        <div class="footer-links">
+          <span class="footer-label">CAMPUS</span>
+          <span>NITER — Department of CSE</span>
+          <span>Savar, Dhaka</span>
+          <span>Built for a more connected campus.</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Lost &amp; Found Hub.</span>
+        <span>Made for NITER <i>✳</i></span>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-icon">i</span><span class="toast-message"></span>
+    <button class="toast-close" type="button" aria-label="Dismiss notification">×</button>
+  </div>
+
+  <script src="assets/js/data.js?v=4"></script>
+  <script src="assets/js/app.js?v=4"></script>
+</body>
+</html>
